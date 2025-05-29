@@ -1,10 +1,11 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Heart, Play, Users } from 'lucide-react';
+import { Star, Heart, Play, Users, Search, Menu, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface Drama {
   id: number;
@@ -98,19 +99,160 @@ const mockDramas: Drama[] = [
     description: "Childhood friends reunite on a reality dating show.",
     isPopular: false,
     isRecent: true
+  },
+  {
+    id: 7,
+    title: "Hometown's Embrace",
+    country: "Korean",
+    year: 2021,
+    rating: 8.6,
+    episodes: 20,
+    genre: ["Romance", "Drama", "Slice of Life"],
+    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+    description: "A city dentist returns to his small hometown and reconnects with his childhood love.",
+    isPopular: true,
+    isRecent: true
+  },
+  {
+    id: 8,
+    title: "Legend of Fei",
+    country: "Chinese",
+    year: 2020,
+    rating: 8.3,
+    episodes: 51,
+    genre: ["Action", "Romance", "Historical"],
+    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+    description: "A young woman with exceptional martial arts skills embarks on a journey of self-discovery.",
+    isPopular: false,
+    isRecent: false
+  },
+  {
+    id: 9,
+    title: "2gether: The Series",
+    country: "Thai",
+    year: 2020,
+    rating: 8.1,
+    episodes: 13,
+    genre: ["Romance", "Comedy", "Youth"],
+    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+    description: "A university student pretends to be in a relationship to avoid unwanted attention.",
+    isPopular: true,
+    isRecent: false
+  },
+  {
+    id: 10,
+    title: "Your Name Engraved Herein",
+    country: "Taiwanese",
+    year: 2020,
+    rating: 8.4,
+    episodes: 1,
+    genre: ["Romance", "Drama", "LGBTQ+"],
+    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+    description: "Two high school boys navigate their feelings for each other in 1980s Taiwan.",
+    isPopular: false,
+    isRecent: true
+  },
+  {
+    id: 11,
+    title: "Tokyo Revengers",
+    country: "Japanese",
+    year: 2021,
+    rating: 8.7,
+    episodes: 24,
+    genre: ["Action", "Drama", "Supernatural"],
+    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+    description: "A man travels back in time to save his ex-girlfriend from a gang.",
+    isPopular: true,
+    isRecent: true
+  },
+  {
+    id: 12,
+    title: "Squid Game",
+    country: "Korean",
+    year: 2021,
+    rating: 9.2,
+    episodes: 9,
+    genre: ["Thriller", "Drama", "Horror"],
+    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+    description: "Desperate people compete in deadly children's games for a massive cash prize.",
+    isPopular: true,
+    isRecent: true
+  },
+  {
+    id: 13,
+    title: "The Empress",
+    country: "Chinese",
+    year: 2022,
+    rating: 8.0,
+    episodes: 40,
+    genre: ["Historical", "Romance", "Drama"],
+    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+    description: "The rise of a young woman who becomes one of China's most powerful empresses.",
+    isPopular: false,
+    isRecent: true
+  },
+  {
+    id: 14,
+    title: "Bad Buddy",
+    country: "Thai",
+    year: 2021,
+    rating: 8.8,
+    episodes: 12,
+    genre: ["Romance", "Comedy", "LGBTQ+"],
+    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+    description: "Two boys from feuding families fall in love despite their parents' rivalry.",
+    isPopular: true,
+    isRecent: true
+  },
+  {
+    id: 15,
+    title: "My School President",
+    country: "Thai",
+    year: 2023,
+    rating: 8.9,
+    episodes: 12,
+    genre: ["Romance", "Comedy", "Youth", "LGBTQ+"],
+    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+    description: "A high school love story between two boys in a school band.",
+    isPopular: true,
+    isRecent: true
   }
 ];
 
 const Index = () => {
   const [selectedCountry, setSelectedCountry] = useState('All');
-  const countries = ['All', 'Korean', 'Chinese', 'Thai', 'Japanese'];
+  const [searchQuery, setSearchQuery] = useState('');
+  const [displayCount, setDisplayCount] = useState(8);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  const countries = ['All', 'Korean', 'Chinese', 'Thai', 'Japanese', 'Taiwanese'];
 
-  const filteredDramas = selectedCountry === 'All' 
-    ? mockDramas 
-    : mockDramas.filter(drama => drama.country === selectedCountry);
+  const filteredDramas = useMemo(() => {
+    let filtered = mockDramas;
+    
+    // Filter by country
+    if (selectedCountry !== 'All') {
+      filtered = filtered.filter(drama => drama.country === selectedCountry);
+    }
+    
+    // Filter by search query
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(drama => 
+        drama.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        drama.country.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    return filtered;
+  }, [selectedCountry, searchQuery]);
 
-  const popularDramas = filteredDramas.filter(drama => drama.isPopular);
-  const recentDramas = filteredDramas.filter(drama => drama.isRecent);
+  const displayedDramas = filteredDramas.slice(0, displayCount);
+  const hasMoreDramas = displayedDramas.length < filteredDramas.length;
+
+  const loadMoreDramas = () => {
+    setDisplayCount(prev => prev + 8);
+  };
 
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating / 2);
@@ -195,57 +337,94 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
-        <div className="container mx-auto px-6 py-4">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <div className="w-10 h-10 bg-gradient-drama rounded-full flex items-center justify-center">
                 <Play className="w-6 h-6 text-white" />
               </div>
-              <h1 className="text-2xl font-bold bg-gradient-drama bg-clip-text text-transparent">
+              <h1 className="text-xl sm:text-2xl font-bold bg-gradient-drama bg-clip-text text-transparent">
                 DramaBlossom
               </h1>
             </div>
+            
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex space-x-8">
-              <a href="#" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</a>
-              <a href="#" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Browse</a>
-              <a href="#" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Reviews</a>
-              <a href="#" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</a>
+              <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
+              <Link to="/browse" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Browse</Link>
+              <Link to="/reviews" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Reviews</Link>
+              <Link to="/watchlist" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</Link>
             </nav>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-2 text-gray-700 hover:text-drama-purple transition-colors"
+            >
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
+
+          {/* Mobile Navigation */}
+          {isMobileMenuOpen && (
+            <nav className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+              <div className="flex flex-col space-y-3">
+                <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
+                <Link to="/browse" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Browse</Link>
+                <Link to="/reviews" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Reviews</Link>
+                <Link to="/watchlist" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</Link>
+              </div>
+            </nav>
+          )}
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative py-20 overflow-hidden">
+      <section className="relative py-12 sm:py-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-hero opacity-10" />
-        <div className="container mx-auto px-6 text-center relative z-10">
-          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 animate-fade-in">
+        <div className="container mx-auto px-4 sm:px-6 text-center relative z-10">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-4 sm:mb-6 animate-fade-in">
             Discover Amazing
             <span className="block bg-gradient-drama bg-clip-text text-transparent">
               Asian Dramas
             </span>
           </h2>
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto animate-fade-in">
+          <p className="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 max-w-2xl mx-auto animate-fade-in">
             Read reviews, share your thoughts, and find your next binge-worthy drama from Korea, China, Thailand, and Japan.
           </p>
+          
+          {/* Search Bar */}
+          <div className="max-w-md mx-auto mb-6 sm:mb-8 animate-scale-in">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Input
+                type="text"
+                placeholder="Search dramas, genres, or countries..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-4 py-3 w-full rounded-full border-2 border-drama-purple/20 focus:border-drama-purple bg-white/90 backdrop-blur-sm"
+              />
+            </div>
+          </div>
+          
           <div className="animate-scale-in">
-            <Button size="lg" className="bg-gradient-drama text-white font-semibold px-8 py-4 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
+            <Button size="lg" className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 sm:py-4 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
               Start Exploring
             </Button>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-6 py-12">
+      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Country Filter */}
-        <div className="flex justify-center mb-12">
-          <div className="flex flex-wrap gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg">
+        <div className="flex justify-center mb-8 sm:mb-12">
+          <div className="flex flex-wrap gap-2 sm:gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg max-w-full overflow-x-auto">
             {countries.map((country) => (
               <Button
                 key={country}
                 variant={selectedCountry === country ? "default" : "ghost"}
                 onClick={() => setSelectedCountry(country)}
-                className={`rounded-full px-6 py-2 font-medium transition-all duration-300 ${
+                className={`rounded-full px-3 sm:px-6 py-2 font-medium transition-all duration-300 text-sm sm:text-base whitespace-nowrap ${
                   selectedCountry === country
                     ? 'bg-gradient-drama text-white shadow-lg'
                     : 'text-gray-600 hover:text-drama-purple hover:bg-drama-purple/10'
@@ -257,34 +436,50 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Popular Dramas */}
-        <section className="mb-16">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-1 h-8 bg-gradient-drama rounded-full" />
-            <h3 className="text-3xl font-bold text-gray-900">Popular Dramas</h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {popularDramas.map((drama) => (
-              <Link key={drama.id} to={`/drama/${drama.id}`}>
-                <DrameCard drama={drama} />
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Recent Dramas */}
+        {/* All Dramas Section */}
         <section>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-1 h-8 bg-gradient-to-b from-drama-red to-drama-pink rounded-full" />
-            <h3 className="text-3xl font-bold text-gray-900">Recent Releases</h3>
+          <div className="flex items-center gap-3 mb-6 sm:mb-8">
+            <div className="w-1 h-6 sm:h-8 bg-gradient-drama rounded-full" />
+            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              {searchQuery ? `Search Results (${filteredDramas.length})` : 'All Dramas'}
+            </h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {recentDramas.map((drama) => (
-              <Link key={drama.id} to={`/drama/${drama.id}`}>
-                <DrameCard drama={drama} />
-              </Link>
-            ))}
-          </div>
+          
+          {filteredDramas.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">😔</div>
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">No Results Found</h3>
+              <p className="text-gray-500">
+                {searchQuery 
+                  ? `No dramas match "${searchQuery}". Try a different search term.`
+                  : `No dramas available for ${selectedCountry}.`
+                }
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+                {displayedDramas.map((drama) => (
+                  <Link key={drama.id} to={`/drama/${drama.id}`}>
+                    <DrameCard drama={drama} />
+                  </Link>
+                ))}
+              </div>
+              
+              {/* Load More Button */}
+              {hasMoreDramas && (
+                <div className="text-center mt-8 sm:mt-12">
+                  <Button
+                    onClick={loadMoreDramas}
+                    size="lg"
+                    className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300"
+                  >
+                    Load More Dramas
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         </section>
       </div>
     </div>
