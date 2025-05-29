@@ -1,7 +1,8 @@
 
 import { Link } from 'react-router-dom';
-import { Play } from 'lucide-react';
+import { Play, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 const Browse = () => {
   return (
@@ -32,6 +33,19 @@ const Browse = () => {
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-900 mb-6">Browse Dramas</h1>
           <p className="text-xl text-gray-600 mb-8">Explore dramas by categories and genres</p>
+          
+          {/* Search bar with icon */}
+          <div className="max-w-md mx-auto mb-8">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Input 
+                type="text" 
+                placeholder="Search dramas..." 
+                className="pl-10 w-full"
+              />
+            </div>
+          </div>
+          
           <div className="text-6xl mb-4">🚧</div>
           <p className="text-gray-500 mb-8">This page is coming soon! We're working on advanced browsing features.</p>
           <Link to="/">
