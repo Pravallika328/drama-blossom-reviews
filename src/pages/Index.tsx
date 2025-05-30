@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Heart, Play, Users, Search, X } from 'lucide-react';
+import { Star, Heart, Play, Users, Search, X, User } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import HeroHeader from '@/components/HeroHeader';
+import AuthModal from '@/components/AuthModal';
 
 interface Drama {
   id: number;
@@ -207,6 +208,9 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(8);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
 
   const countries = ['All', 'Korean', 'Chinese', 'Thai', 'Japanese', 'Taiwanese'];
 
@@ -247,6 +251,23 @@ const Index = () => {
     // Search is already handled by the useMemo effect
   };
 
+  const openAuthModal = (mode: 'login' | 'signup') => {
+    setAuthMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const toggleWatchlist = (dramaId: number) => {
+    setWatchlist(prev => {
+      const newWatchlist = new Set(prev);
+      if (newWatchlist.has(dramaId)) {
+        newWatchlist.delete(dramaId);
+      } else {
+        newWatchlist.add(dramaId);
+      }
+      return newWatchlist;
+    });
+  };
+
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating / 2);
     const hasHalfStar = rating % 2 >= 1;
@@ -268,6 +289,24 @@ const Index = () => {
           <Badge variant="secondary" className="bg-white/90 text-gray-800 font-medium">
             {drama.country}
           </Badge>
+        </div>
+        <div className="absolute top-4 left-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleWatchlist(drama.id);
+            }}
+            className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${
+              watchlist.has(drama.id) 
+                ? 'bg-drama-pink text-white' 
+                : 'bg-black/30 text-white hover:bg-drama-pink'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
+          </Button>
         </div>
         <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
           <Button size="sm" className="w-full bg-drama-pink hover:bg-drama-pink-dark text-white">
@@ -302,7 +341,24 @@ const Index = () => {
               <Users className="w-4 h-4" />
               <span>1.2k reviews</span>
             </div>
-            <Heart className="w-5 h-5 text-gray-400 hover:text-drama-red hover:fill-drama-red transition-colors cursor-pointer" />
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  toggleWatchlist(drama.id);
+                }}
+                className={`h-8 w-8 transition-colors ${
+                  watchlist.has(drama.id) 
+                    ? 'text-drama-pink hover:text-drama-pink-dark' 
+                    : 'text-gray-400 hover:text-drama-pink'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
+              </Button>
+            </div>
           </div>
         </div>
       </CardContent>
@@ -311,45 +367,55 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
       {/* Hero Header */}
-      <HeroHeader />
+      <HeroHeader 
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearch}
+        onClearSearch={clearSearch}
+      />
+
+      {/* Header with Auth buttons */}
+      <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-40">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-gradient-drama rounded-full flex items-center justify-center">
+                <Play className="w-4 h-4 text-white" />
+              </div>
+              <h1 className="text-lg font-bold bg-gradient-drama bg-clip-text text-transparent">
+                DramaBlossom
+              </h1>
+            </Link>
+            
+            <nav className="hidden md:flex space-x-6">
+              <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
+              <Link to="/explore" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Explore</Link>
+              <Link to="/watchlist" className="flex items-center space-x-1 text-gray-700 hover:text-drama-purple font-medium transition-colors">
+                <Heart className="w-4 h-4" />
+                <span>Watchlist</span>
+              </Link>
+            </nav>
+            
+            <div className="flex items-center space-x-3">
+              <Button 
+                variant="ghost" 
+                onClick={() => openAuthModal('login')}
+                className="text-gray-700 hover:text-drama-purple"
+              >
+                Login
+              </Button>
+              <Button 
+                onClick={() => openAuthModal('signup')}
+                className="bg-gradient-drama text-white font-semibold px-4 py-2 rounded-full hover:shadow-lg transition-all duration-300"
+              >
+                Sign Up
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
 
       <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        {/* Search Bar */}
-        <div className="flex justify-center mb-8 sm:mb-12">
-          <form onSubmit={handleSearch} className="relative w-full max-w-md">
-            <div className="relative">
-              <Input
-                type="text"
-                placeholder="Search for dramas, actors, or titles..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-4 pr-20 py-3 rounded-full border-2 border-gray-200 bg-white/90 backdrop-blur-sm shadow-lg focus:border-drama-purple focus:ring-2 focus:ring-drama-purple/20 transition-all duration-300"
-              />
-              <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
-                {searchQuery && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={clearSearch}
-                    className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
-                  >
-                    <X className="w-4 h-4 text-gray-500" />
-                  </Button>
-                )}
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 p-0 hover:bg-drama-purple/10 rounded-full"
-                >
-                  <Search className="w-4 h-4 text-drama-purple" />
-                </Button>
-              </div>
-            </div>
-          </form>
-        </div>
-
         {/* Country Filter */}
         <div className="flex justify-center mb-8 sm:mb-12">
           <div className="flex flex-wrap gap-2 sm:gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg max-w-full overflow-x-auto">
@@ -424,6 +490,13 @@ const Index = () => {
           )}
         </section>
       </div>
+
+      {/* Auth Modal */}
+      <AuthModal 
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authMode}
+      />
     </div>
   );
 };

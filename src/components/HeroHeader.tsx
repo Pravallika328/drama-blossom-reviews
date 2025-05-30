@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, User, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, User, ChevronDown, ChevronLeft, ChevronRight, Search, X, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 const heroImages = [{
   id: 1,
@@ -23,7 +25,14 @@ const heroImages = [{
   description: "Two soulmates unite to eliminate an ominous threat in this fantasy epic."
 }];
 
-const HeroHeader = () => {
+interface HeroHeaderProps {
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  onSearchSubmit?: (e: React.FormEvent) => void;
+  onClearSearch?: () => void;
+}
+
+const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearSearch }: HeroHeaderProps) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
 
@@ -36,6 +45,15 @@ const HeroHeader = () => {
   };
 
   const currentImage = heroImages[currentSlide];
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSearchSubmit?.(e);
+  };
+
+  const clearSearch = () => {
+    onClearSearch?.();
+  };
 
   return (
     <div className="relative h-screen w-full overflow-hidden">
@@ -59,19 +77,61 @@ const HeroHeader = () => {
               </h1>
             </Link>
 
-            {/* Navigation Menu */}
-            <nav className="hidden md:flex space-x-8">
-              <Link to="/" className="text-white hover:text-drama-pink font-medium transition-colors">
-                Home
-              </Link>
-              
-              <Link to="/explore" className="text-white hover:text-drama-pink font-medium transition-colors">
-                Explore
-              </Link>
-            </nav>
+            {/* Center - Navigation Menu and Search */}
+            <div className="hidden md:flex items-center space-x-6">
+              <nav className="flex space-x-8">
+                <Link to="/" className="text-white hover:text-drama-pink font-medium transition-colors">
+                  Home
+                </Link>
+                
+                <Link to="/explore" className="text-white hover:text-drama-pink font-medium transition-colors">
+                  Explore
+                </Link>
+              </nav>
 
-            {/* Right Side - User & Language */}
+              {/* Search Bar */}
+              <form onSubmit={handleSearch} className="relative">
+                <div className="relative">
+                  <Input
+                    type="text"
+                    placeholder="Search for dramas, actors, or titles..."
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
+                    className="w-80 pl-4 pr-20 py-2 rounded-full border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white placeholder-white/70 focus:border-drama-pink focus:ring-2 focus:ring-drama-pink/20 transition-all duration-300"
+                  />
+                  <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+                    {searchQuery && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={clearSearch}
+                        className="h-6 w-6 p-0 hover:bg-white/20 rounded-full text-white/70 hover:text-white"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                    <Button
+                      type="submit"
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 p-0 hover:bg-white/20 rounded-full text-white/70 hover:text-white"
+                    >
+                      <Search className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            {/* Right Side - Watchlist, User & Language */}
             <div className="flex items-center space-x-4">
+              {/* Watchlist */}
+              <Link to="/watchlist" className="hidden md:flex items-center space-x-2 text-white hover:text-drama-pink font-medium transition-colors">
+                <Heart className="w-5 h-5" />
+                <span>Watchlist</span>
+              </Link>
+
               {/* Language Selector */}
               <div className="relative">
                 
@@ -91,6 +151,42 @@ const HeroHeader = () => {
                 </div>
               </Button>
             </div>
+          </div>
+
+          {/* Mobile Search Bar */}
+          <div className="md:hidden mt-4">
+            <form onSubmit={handleSearch} className="relative">
+              <div className="relative">
+                <Input
+                  type="text"
+                  placeholder="Search for dramas, actors, or titles..."
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange?.(e.target.value)}
+                  className="w-full pl-4 pr-20 py-2 rounded-full border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white placeholder-white/70 focus:border-drama-pink focus:ring-2 focus:ring-drama-pink/20 transition-all duration-300"
+                />
+                <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+                  {searchQuery && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={clearSearch}
+                      className="h-6 w-6 p-0 hover:bg-white/20 rounded-full text-white/70 hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  )}
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 p-0 hover:bg-white/20 rounded-full text-white/70 hover:text-white"
+                  >
+                    <Search className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </header>
