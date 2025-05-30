@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import HeroHeader from '@/components/HeroHeader';
 import AuthModal from '@/components/AuthModal';
-
 interface Drama {
   id: number;
   title: string;
@@ -202,7 +201,6 @@ const mockDramas: Drama[] = [{
   isPopular: true,
   isRecent: true
 }];
-
 const Index = () => {
   const [selectedCountry, setSelectedCountry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -211,9 +209,7 @@ const Index = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
-
   const countries = ['All', 'Korean', 'Chinese', 'Thai', 'Japanese', 'Taiwanese'];
-
   const filteredDramas = useMemo(() => {
     let filtered = mockDramas;
 
@@ -224,38 +220,26 @@ const Index = () => {
 
     // Filter by search query
     if (searchQuery.trim()) {
-      filtered = filtered.filter(drama => 
-        drama.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        drama.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        drama.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      filtered = filtered.filter(drama => drama.title.toLowerCase().includes(searchQuery.toLowerCase()) || drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) || drama.country.toLowerCase().includes(searchQuery.toLowerCase()) || drama.description.toLowerCase().includes(searchQuery.toLowerCase()));
     }
-
     return filtered;
   }, [selectedCountry, searchQuery]);
-
   const displayedDramas = filteredDramas.slice(0, displayCount);
   const hasMoreDramas = displayedDramas.length < filteredDramas.length;
-
   const loadMoreDramas = () => {
     setDisplayCount(prev => prev + 8);
   };
-
   const clearSearch = () => {
     setSearchQuery('');
   };
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     // Search is already handled by the useMemo effect
   };
-
   const openAuthModal = (mode: 'login' | 'signup') => {
     setAuthMode(mode);
     setIsAuthModalOpen(true);
   };
-
   const toggleWatchlist = (dramaId: number) => {
     setWatchlist(prev => {
       const newWatchlist = new Set(prev);
@@ -267,7 +251,6 @@ const Index = () => {
       return newWatchlist;
     });
   };
-
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating / 2);
     const hasHalfStar = rating % 2 >= 1;
@@ -276,7 +259,6 @@ const Index = () => {
         <span className="ml-1 text-sm font-medium text-gray-700">{rating}</span>
       </div>;
   };
-
   const DrameCard = ({
     drama
   }: {
@@ -291,20 +273,11 @@ const Index = () => {
           </Badge>
         </div>
         <div className="absolute top-4 left-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              toggleWatchlist(drama.id);
-            }}
-            className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${
-              watchlist.has(drama.id) 
-                ? 'bg-drama-pink text-white' 
-                : 'bg-black/30 text-white hover:bg-drama-pink'
-            }`}
-          >
+          <Button variant="ghost" size="icon" onClick={e => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleWatchlist(drama.id);
+        }} className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${watchlist.has(drama.id) ? 'bg-drama-pink text-white' : 'bg-black/30 text-white hover:bg-drama-pink'}`}>
             <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
           </Button>
         </div>
@@ -342,20 +315,11 @@ const Index = () => {
               <span>1.2k reviews</span>
             </div>
             <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  toggleWatchlist(drama.id);
-                }}
-                className={`h-8 w-8 transition-colors ${
-                  watchlist.has(drama.id) 
-                    ? 'text-drama-pink hover:text-drama-pink-dark' 
-                    : 'text-gray-400 hover:text-drama-pink'
-                }`}
-              >
+              <Button variant="ghost" size="icon" onClick={e => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleWatchlist(drama.id);
+            }} className={`h-8 w-8 transition-colors ${watchlist.has(drama.id) ? 'text-drama-pink hover:text-drama-pink-dark' : 'text-gray-400 hover:text-drama-pink'}`}>
                 <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
               </Button>
             </div>
@@ -363,16 +327,9 @@ const Index = () => {
         </div>
       </CardContent>
     </Card>;
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
+  return <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
       {/* Hero Header */}
-      <HeroHeader 
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSearchSubmit={handleSearch}
-        onClearSearch={clearSearch}
-      />
+      <HeroHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} onSearchSubmit={handleSearch} onClearSearch={clearSearch} />
 
       {/* Header with Auth buttons */}
       <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-40">
@@ -397,19 +354,8 @@ const Index = () => {
             </nav>
             
             <div className="flex items-center space-x-3">
-              <Button 
-                variant="ghost" 
-                onClick={() => openAuthModal('login')}
-                className="text-gray-700 hover:text-drama-purple"
-              >
-                Login
-              </Button>
-              <Button 
-                onClick={() => openAuthModal('signup')}
-                className="bg-gradient-drama text-white font-semibold px-4 py-2 rounded-full hover:shadow-lg transition-all duration-300"
-              >
-                Sign Up
-              </Button>
+              
+              
             </div>
           </div>
         </div>
@@ -419,20 +365,9 @@ const Index = () => {
         {/* Country Filter */}
         <div className="flex justify-center mb-8 sm:mb-12">
           <div className="flex flex-wrap gap-2 sm:gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg max-w-full overflow-x-auto">
-            {countries.map(country => (
-              <Button
-                key={country}
-                variant={selectedCountry === country ? "default" : "ghost"}
-                onClick={() => setSelectedCountry(country)}
-                className={`rounded-full px-3 sm:px-6 py-2 font-medium transition-all duration-300 text-sm sm:text-base whitespace-nowrap ${
-                  selectedCountry === country
-                    ? 'bg-gradient-drama text-white shadow-lg'
-                    : 'text-gray-600 hover:text-drama-purple hover:bg-drama-purple/10'
-                }`}
-              >
+            {countries.map(country => <Button key={country} variant={selectedCountry === country ? "default" : "ghost"} onClick={() => setSelectedCountry(country)} className={`rounded-full px-3 sm:px-6 py-2 font-medium transition-all duration-300 text-sm sm:text-base whitespace-nowrap ${selectedCountry === country ? 'bg-gradient-drama text-white shadow-lg' : 'text-gray-600 hover:text-drama-purple hover:bg-drama-purple/10'}`}>
                 {country}
-              </Button>
-            ))}
+              </Button>)}
           </div>
         </div>
 
@@ -445,60 +380,34 @@ const Index = () => {
             </h3>
           </div>
           
-          {filteredDramas.length === 0 ? (
-            <div className="text-center py-12">
+          {filteredDramas.length === 0 ? <div className="text-center py-12">
               <div className="text-6xl mb-4">😔</div>
               <h3 className="text-xl font-semibold text-gray-700 mb-2">No Results Found</h3>
               <p className="text-gray-500">
-                {searchQuery 
-                  ? `No dramas match "${searchQuery}". Try a different search term.`
-                  : `No dramas available for ${selectedCountry}.`
-                }
+                {searchQuery ? `No dramas match "${searchQuery}". Try a different search term.` : `No dramas available for ${selectedCountry}.`}
               </p>
-              {searchQuery && (
-                <Button
-                  onClick={clearSearch}
-                  className="mt-4 bg-gradient-drama text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300"
-                >
+              {searchQuery && <Button onClick={clearSearch} className="mt-4 bg-gradient-drama text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
                   Clear Search
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
+                </Button>}
+            </div> : <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
-                {displayedDramas.map(drama => (
-                  <Link key={drama.id} to={`/drama/${drama.id}`}>
+                {displayedDramas.map(drama => <Link key={drama.id} to={`/drama/${drama.id}`}>
                     <DrameCard drama={drama} />
-                  </Link>
-                ))}
+                  </Link>)}
               </div>
               
               {/* Load More Button */}
-              {hasMoreDramas && (
-                <div className="text-center mt-8 sm:mt-12">
-                  <Button
-                    onClick={loadMoreDramas}
-                    size="lg"
-                    className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300"
-                  >
+              {hasMoreDramas && <div className="text-center mt-8 sm:mt-12">
+                  <Button onClick={loadMoreDramas} size="lg" className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
                     Load More Dramas
                   </Button>
-                </div>
-              )}
-            </>
-          )}
+                </div>}
+            </>}
         </section>
       </div>
 
       {/* Auth Modal */}
-      <AuthModal 
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        initialMode={authMode}
-      />
-    </div>
-  );
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} initialMode={authMode} />
+    </div>;
 };
-
 export default Index;
