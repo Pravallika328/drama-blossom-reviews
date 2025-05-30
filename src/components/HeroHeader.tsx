@@ -57,9 +57,7 @@ const HeroHeader = () => {
               <Link to="/" className="text-white hover:text-drama-pink font-medium transition-colors">
                 Home
               </Link>
-              <Link to="/browse" className="text-white hover:text-drama-pink font-medium transition-colors">
-                Categories
-              </Link>
+              
               <Link to="/explore" className="text-white hover:text-drama-pink font-medium transition-colors">
                 Explore
               </Link>
