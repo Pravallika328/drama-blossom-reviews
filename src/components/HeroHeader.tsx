@@ -1,9 +1,9 @@
-
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, User, ChevronDown, ChevronLeft, ChevronRight, Search, X, Heart } from 'lucide-react';
+import { Play, User, ChevronDown, ChevronLeft, ChevronRight, Search, X, Heart, LogIn, UserPlus, Settings, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import AuthModal from './AuthModal';
 
 const heroImages = [{
   id: 1,
@@ -35,6 +35,25 @@ interface HeroHeaderProps {
 const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearSearch }: HeroHeaderProps) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // This would come from your auth context
+  const [user, setUser] = useState({ name: 'John Doe', email: 'john@example.com' }); // Mock user data
+  
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsUserDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const nextSlide = () => {
     setCurrentSlide(prev => (prev + 1) % heroImages.length);
@@ -53,6 +72,22 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
 
   const clearSearch = () => {
     onClearSearch?.();
+  };
+
+  const handleLogin = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+    setIsUserDropdownOpen(false);
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setUser({ name: '', email: '' });
+    setIsUserDropdownOpen(false);
+  };
+
+  const toggleUserDropdown = () => {
+    setIsUserDropdownOpen(!isUserDropdownOpen);
   };
 
   return (
@@ -132,15 +167,75 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
                 <span>Watchlist</span>
               </Link>
 
-              {/* Language Selector */}
-              <div className="relative">
-                
-              </div>
+              {/* User Dropdown */}
+              <div className="relative" ref={dropdownRef}>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={toggleUserDropdown}
+                  className="text-white hover:bg-white/20 border border-white/30 transition-all duration-200"
+                >
+                  <User className="w-5 h-5" />
+                </Button>
 
-              {/* User Icon */}
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 border border-white/30">
-                <User className="w-5 h-5" />
-              </Button>
+                {/* Dropdown Menu */}
+                {isUserDropdownOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-gray-900/95 backdrop-blur-md border border-gray-700/50 rounded-lg shadow-2xl overflow-hidden z-50 animate-fade-in">
+                    <div className="py-2">
+                      {!isLoggedIn ? (
+                        <>
+                          <button
+                            onClick={() => handleLogin('login')}
+                            className="w-full px-4 py-3 text-left text-white hover:bg-white/10 transition-colors flex items-center space-x-3"
+                          >
+                            <LogIn className="w-4 h-4" />
+                            <span>Login</span>
+                          </button>
+                          <button
+                            onClick={() => handleLogin('signup')}
+                            className="w-full px-4 py-3 text-left text-white hover:bg-white/10 transition-colors flex items-center space-x-3"
+                          >
+                            <UserPlus className="w-4 h-4" />
+                            <span>Sign Up</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <div className="px-4 py-3 border-b border-gray-700/50">
+                            <p className="text-white font-medium">{user.name}</p>
+                            <p className="text-gray-400 text-sm">{user.email}</p>
+                          </div>
+                          <Link
+                            to="/profile"
+                            onClick={() => setIsUserDropdownOpen(false)}
+                            className="w-full px-4 py-3 text-left text-white hover:bg-white/10 transition-colors flex items-center space-x-3 block"
+                          >
+                            <Settings className="w-4 h-4" />
+                            <span>My Profile</span>
+                          </Link>
+                          <Link
+                            to="/watchlist"
+                            onClick={() => setIsUserDropdownOpen(false)}
+                            className="w-full px-4 py-3 text-left text-white hover:bg-white/10 transition-colors flex items-center space-x-3 block"
+                          >
+                            <Heart className="w-4 h-4" />
+                            <span>My Watchlist</span>
+                          </Link>
+                          <div className="border-t border-gray-700/50 mt-1 pt-1">
+                            <button
+                              onClick={handleLogout}
+                              className="w-full px-4 py-3 text-left text-red-400 hover:bg-red-500/10 transition-colors flex items-center space-x-3"
+                            >
+                              <LogOut className="w-4 h-4" />
+                              <span>Logout</span>
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Mobile Menu Button */}
               <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/20">
@@ -195,10 +290,6 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
       <div className="relative z-40 h-full flex items-center">
         <div className="container mx-auto px-6">
           <div className="max-w-2xl">
-            <div className="mb-4">
-              
-            </div>
-            
             <h2 className="text-5xl font-bold text-white mb-4 leading-tight md:text-3xl">
               {currentImage.title}
             </h2>
@@ -246,6 +337,13 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
           />
         ))}
       </div>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authModalMode}
+      />
     </div>
   );
 };
