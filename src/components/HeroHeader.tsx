@@ -95,20 +95,18 @@ const HeroHeader = () => {
         <div className="container mx-auto px-6">
           <div className="max-w-2xl">
             <div className="mb-4">
-              <span className="inline-block px-4 py-2 bg-drama-pink/80 text-white text-sm font-medium rounded-full">
-                Featured Drama
-              </span>
+              
             </div>
             
-            <h2 className="text-5xl md:text-7xl font-bold text-white mb-4 leading-tight">
+            <h2 className="text-5xl font-bold text-white mb-4 leading-tight md:text-3xl">
               {currentImage.title}
             </h2>
             
-            <p className="text-xl md:text-2xl text-gray-200 mb-6 font-medium">
+            <p className="text-xl text-gray-200 mb-6 font-medium md:text-lg">
               {currentImage.subtitle}
             </p>
             
-            <p className="text-lg text-gray-300 mb-8 leading-relaxed max-w-xl">
+            <p className="text-gray-300 mb-8 leading-relaxed max-w-xl text-sm">
               {currentImage.description}
             </p>
             
