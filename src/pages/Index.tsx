@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Heart, Play, Users, Search, Menu, X } from 'lucide-react';
@@ -6,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import HeroHeader from '@/components/HeroHeader';
 
 interface Drama {
   id: number;
@@ -335,66 +335,13 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="w-10 h-10 bg-gradient-drama rounded-full flex items-center justify-center">
-                <Play className="w-6 h-6 text-white" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold bg-gradient-drama bg-clip-text text-transparent">
-                DramaBlossom
-              </h1>
-            </div>
-            
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-8">
-              <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
-              <Link to="/browse" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Browse</Link>
-              <Link to="/reviews" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Reviews</Link>
-              <Link to="/watchlist" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</Link>
-            </nav>
+      {/* Hero Header */}
+      <HeroHeader />
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-gray-700 hover:text-drama-purple transition-colors"
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-
-          {/* Mobile Navigation */}
-          {isMobileMenuOpen && (
-            <nav className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-              <div className="flex flex-col space-y-3">
-                <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
-                <Link to="/browse" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Browse</Link>
-                <Link to="/reviews" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Reviews</Link>
-                <Link to="/watchlist" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</Link>
-              </div>
-            </nav>
-          )}
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative py-12 sm:py-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-10" />
-        <div className="container mx-auto px-4 sm:px-6 text-center relative z-10">
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-4 sm:mb-6 animate-fade-in">
-            Discover Amazing
-            <span className="block bg-gradient-drama bg-clip-text text-transparent">
-              Asian Dramas
-            </span>
-          </h2>
-          <p className="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 max-w-2xl mx-auto animate-fade-in">
-            Read reviews, share your thoughts, and find your next binge-worthy drama from Korea, China, Thailand, and Japan.
-          </p>
-          
-          {/* Search Bar */}
-          <div className="max-w-md mx-auto mb-6 sm:mb-8 animate-scale-in">
+      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        {/* Search Bar */}
+        <div className="flex justify-center mb-8 sm:mb-12">
+          <div className="max-w-md mx-auto">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
@@ -406,16 +353,8 @@ const Index = () => {
               />
             </div>
           </div>
-          
-          <div className="animate-scale-in">
-            <Button size="lg" className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 sm:py-4 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
-              Start Exploring
-            </Button>
-          </div>
         </div>
-      </section>
 
-      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Country Filter */}
         <div className="flex justify-center mb-8 sm:mb-12">
           <div className="flex flex-wrap gap-2 sm:gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg max-w-full overflow-x-auto">
