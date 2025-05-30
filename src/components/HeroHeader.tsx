@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, User, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
 const heroImages = [{
   id: 1,
   title: "Crash Landing on You",
@@ -21,17 +22,23 @@ const heroImages = [{
   image: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=1920&h=1080&fit=crop",
   description: "Two soulmates unite to eliminate an ominous threat in this fantasy epic."
 }];
+
 const HeroHeader = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
+
   const nextSlide = () => {
     setCurrentSlide(prev => (prev + 1) % heroImages.length);
   };
+
   const prevSlide = () => {
     setCurrentSlide(prev => (prev - 1 + heroImages.length) % heroImages.length);
   };
+
   const currentImage = heroImages[currentSlide];
-  return <div className="relative h-screen w-full overflow-hidden">
+
+  return (
+    <div className="relative h-screen w-full overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img src={currentImage.image} alt={currentImage.title} className="w-full h-full object-cover" />
@@ -133,8 +140,18 @@ const HeroHeader = () => {
 
       {/* Slide Indicators */}
       <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-50 flex space-x-3">
-        {heroImages.map((_, index) => <button key={index} onClick={() => setCurrentSlide(index)} className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentSlide ? 'bg-white' : 'bg-white/50'}`} />)}
+        {heroImages.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentSlide(index)}
+            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              index === currentSlide ? 'bg-white' : 'bg-white/50'
+            }`}
+          />
+        ))}
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default HeroHeader;
