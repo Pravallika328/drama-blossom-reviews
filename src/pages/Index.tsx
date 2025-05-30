@@ -345,11 +345,11 @@ const Index = () => {
             </Link>
             
             <nav className="hidden md:flex space-x-6">
-              <Link to="/" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Home</Link>
-              <Link to="/explore" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Explore</Link>
+              
+              
               <Link to="/watchlist" className="flex items-center space-x-1 text-gray-700 hover:text-drama-purple font-medium transition-colors">
-                <Heart className="w-4 h-4" />
-                <span>Watchlist</span>
+                
+                
               </Link>
             </nav>
             
