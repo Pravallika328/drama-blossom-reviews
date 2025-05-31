@@ -28,7 +28,7 @@ const mockDramas: Drama[] = [{
   rating: 9.1,
   episodes: 16,
   genre: ["Romance", "Comedy", "Drama"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BMzRiZWUyN2YtNDI4YS00NTg2LTg0OTgtMGI2ZjU4ODQ4Yjk3XkEyXkFqcGdeQXVyNTI5NjIyMw@@._V1_.jpg",
   description: "A South Korean heiress crash lands in North Korea and falls in love with a North Korean officer.",
   isPopular: true,
   isRecent: false
@@ -40,7 +40,7 @@ const mockDramas: Drama[] = [{
   rating: 8.7,
   episodes: 12,
   genre: ["Romance", "Comedy"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BODJkZjEzYzgtNzQ5YS00ZmRjLWFkMzktODZjOGZmNGE5MjNlXkEyXkFqcGdeQXVyNjI4NDY5ODM@._V1_.jpg",
   description: "A fake relationship between a CEO and an employee leads to unexpected romance.",
   isPopular: true,
   isRecent: true
@@ -52,7 +52,7 @@ const mockDramas: Drama[] = [{
   rating: 8.9,
   episodes: 50,
   genre: ["Fantasy", "Romance", "Action"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BNTk0ZjVhMDAtZjc3Zi00ZmFmLWE5NmYtZjZmYzhkNzVhMzlkXkEyXkFqcGdeQXVyMjg0MTI5NzQ@._V1_.jpg",
   description: "Two soulmates unite to eliminate an ominous threat.",
   isPopular: true,
   isRecent: false
@@ -64,7 +64,7 @@ const mockDramas: Drama[] = [{
   rating: 8.5,
   episodes: 16,
   genre: ["Romance", "Drama", "School"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/2wo7w_4f.jpg",
   description: "A poor girl stands up to the most popular boys in school.",
   isPopular: true,
   isRecent: true
@@ -76,7 +76,7 @@ const mockDramas: Drama[] = [{
   rating: 8.4,
   episodes: 8,
   genre: ["Thriller", "Sci-Fi", "Mystery"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BZmUwMGI4M2QtYmRlYy00NDQ1LThjNDAtYTI4NDNiNDg5MDViXkEyXkFqcGdeQXVyMzgxODM4NjM@._V1_.jpg",
   description: "Players compete in deadly games to survive in an empty Tokyo.",
   isPopular: true,
   isRecent: true
@@ -88,7 +88,7 @@ const mockDramas: Drama[] = [{
   rating: 8.2,
   episodes: 16,
   genre: ["Romance", "Comedy"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/1Ej4O_4f.jpg",
   description: "Childhood friends reunite on a reality dating show.",
   isPopular: false,
   isRecent: true
@@ -100,7 +100,7 @@ const mockDramas: Drama[] = [{
   rating: 8.6,
   episodes: 20,
   genre: ["Romance", "Drama", "Slice of Life"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/48PX2_4f.jpg",
   description: "A city dentist returns to his small hometown and reconnects with his childhood love.",
   isPopular: true,
   isRecent: true
@@ -112,7 +112,7 @@ const mockDramas: Drama[] = [{
   rating: 8.3,
   episodes: 51,
   genre: ["Action", "Romance", "Historical"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/vKz1x_4f.jpg",
   description: "A young woman with exceptional martial arts skills embarks on a journey of self-discovery.",
   isPopular: false,
   isRecent: false
@@ -124,7 +124,7 @@ const mockDramas: Drama[] = [{
   rating: 8.1,
   episodes: 13,
   genre: ["Romance", "Comedy", "Youth"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/k4wj6_4f.jpg",
   description: "A university student pretends to be in a relationship to avoid unwanted attention.",
   isPopular: true,
   isRecent: false
@@ -136,7 +136,7 @@ const mockDramas: Drama[] = [{
   rating: 8.4,
   episodes: 1,
   genre: ["Romance", "Drama", "LGBTQ+"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BNTBkZjcwOTItMGYyYy00OWM4LWJjZTAtYjRkZWZiMGNjYzNiXkEyXkFqcGdeQXVyNzI1NzMxNzM@._V1_.jpg",
   description: "Two high school boys navigate their feelings for each other in 1980s Taiwan.",
   isPopular: false,
   isRecent: true
@@ -148,7 +148,7 @@ const mockDramas: Drama[] = [{
   rating: 8.7,
   episodes: 24,
   genre: ["Action", "Drama", "Supernatural"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BMTJkYzI0M2UtOWY3Yy00NzVhLTg5NWItZWM3NWExZTQ5YzBiXkEyXkFqcGdeQXVyMTQ3MjMyMTYz._V1_.jpg",
   description: "A man travels back in time to save his ex-girlfriend from a gang.",
   isPopular: true,
   isRecent: true
@@ -160,7 +160,7 @@ const mockDramas: Drama[] = [{
   rating: 9.2,
   episodes: 9,
   genre: ["Thriller", "Drama", "Horror"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://m.media-amazon.com/images/M/MV5BYWE3MDVkN2EtNjQ5MS00ZDQ4LTliNzYtMjc2YWMzMDEwMTA3XkEyXkFqcGdeQXVyMTEzMTI1Mjk3._V1_.jpg",
   description: "Desperate people compete in deadly children's games for a massive cash prize.",
   isPopular: true,
   isRecent: true
@@ -172,7 +172,7 @@ const mockDramas: Drama[] = [{
   rating: 8.0,
   episodes: 40,
   genre: ["Historical", "Romance", "Drama"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/BLkrv_4f.jpg",
   description: "The rise of a young woman who becomes one of China's most powerful empresses.",
   isPopular: false,
   isRecent: true
@@ -184,7 +184,7 @@ const mockDramas: Drama[] = [{
   rating: 8.8,
   episodes: 12,
   genre: ["Romance", "Comedy", "LGBTQ+"],
-  poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/2Qo1k_4f.jpg",
   description: "Two boys from feuding families fall in love despite their parents' rivalry.",
   isPopular: true,
   isRecent: true
@@ -196,7 +196,7 @@ const mockDramas: Drama[] = [{
   rating: 8.9,
   episodes: 12,
   genre: ["Romance", "Comedy", "Youth", "LGBTQ+"],
-  poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
+  poster: "https://i.mydramalist.com/DLwrB_4f.jpg",
   description: "A high school love story between two boys in a school band.",
   isPopular: true,
   isRecent: true
