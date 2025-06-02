@@ -1,3 +1,4 @@
+
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Heart, Play, Users, Search, X, User } from 'lucide-react';
@@ -7,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import HeroHeader from '@/components/HeroHeader';
 import AuthModal from '@/components/AuthModal';
-interface Drama {
+import { useDramas } from '@/hooks/useDramas';
+import { convertDramaForDisplay, getUniqueCountries } from '@/utils/dramaUtils';
+
+interface DisplayDrama {
   id: number;
   title: string;
   country: string;
@@ -20,187 +24,7 @@ interface Drama {
   isPopular?: boolean;
   isRecent?: boolean;
 }
-const mockDramas: Drama[] = [{
-  id: 1,
-  title: "Crash Landing on You",
-  country: "Korean",
-  year: 2019,
-  rating: 9.1,
-  episodes: 16,
-  genre: ["Romance", "Comedy", "Drama"],
-  poster: "https://m.media-amazon.com/images/M/MV5BMzRiZWUyN2YtNDI4YS00NTg2LTg0OTgtMGI2ZjU4ODQ4Yjk3XkEyXkFqcGdeQXVyNTI5NjIyMw@@._V1_.jpg",
-  description: "A South Korean heiress crash lands in North Korea and falls in love with a North Korean officer.",
-  isPopular: true,
-  isRecent: false
-}, {
-  id: 2,
-  title: "Business Proposal",
-  country: "Korean",
-  year: 2022,
-  rating: 8.7,
-  episodes: 12,
-  genre: ["Romance", "Comedy"],
-  poster: "https://m.media-amazon.com/images/M/MV5BODJkZjEzYzgtNzQ5YS00ZmRjLWFkMzktODZjOGZmNGE5MjNlXkEyXkFqcGdeQXVyNjI4NDY5ODM@._V1_.jpg",
-  description: "A fake relationship between a CEO and an employee leads to unexpected romance.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 3,
-  title: "The Untamed",
-  country: "Chinese",
-  year: 2019,
-  rating: 8.9,
-  episodes: 50,
-  genre: ["Fantasy", "Romance", "Action"],
-  poster: "https://m.media-amazon.com/images/M/MV5BNTk0ZjVhMDAtZjc3Zi00ZmFmLWE5NmYtZjZmYzhkNzVhMzlkXkEyXkFqcGdeQXVyMjg0MTI5NzQ@._V1_.jpg",
-  description: "Two soulmates unite to eliminate an ominous threat.",
-  isPopular: true,
-  isRecent: false
-}, {
-  id: 4,
-  title: "F4 Thailand",
-  country: "Thai",
-  year: 2021,
-  rating: 8.5,
-  episodes: 16,
-  genre: ["Romance", "Drama", "School"],
-  poster: "https://i.mydramalist.com/2wo7w_4f.jpg",
-  description: "A poor girl stands up to the most popular boys in school.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 5,
-  title: "Alice in Borderland",
-  country: "Japanese",
-  year: 2020,
-  rating: 8.4,
-  episodes: 8,
-  genre: ["Thriller", "Sci-Fi", "Mystery"],
-  poster: "https://m.media-amazon.com/images/M/MV5BZmUwMGI4M2QtYmRlYy00NDQ1LThjNDAtYTI4NDNiNDg5MDViXkEyXkFqcGdeQXVyMzgxODM4NjM@._V1_.jpg",
-  description: "Players compete in deadly games to survive in an empty Tokyo.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 6,
-  title: "Love is for Suckers",
-  country: "Korean",
-  year: 2022,
-  rating: 8.2,
-  episodes: 16,
-  genre: ["Romance", "Comedy"],
-  poster: "https://i.mydramalist.com/1Ej4O_4f.jpg",
-  description: "Childhood friends reunite on a reality dating show.",
-  isPopular: false,
-  isRecent: true
-}, {
-  id: 7,
-  title: "Hometown's Embrace",
-  country: "Korean",
-  year: 2021,
-  rating: 8.6,
-  episodes: 20,
-  genre: ["Romance", "Drama", "Slice of Life"],
-  poster: "https://i.mydramalist.com/48PX2_4f.jpg",
-  description: "A city dentist returns to his small hometown and reconnects with his childhood love.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 8,
-  title: "Legend of Fei",
-  country: "Chinese",
-  year: 2020,
-  rating: 8.3,
-  episodes: 51,
-  genre: ["Action", "Romance", "Historical"],
-  poster: "https://i.mydramalist.com/vKz1x_4f.jpg",
-  description: "A young woman with exceptional martial arts skills embarks on a journey of self-discovery.",
-  isPopular: false,
-  isRecent: false
-}, {
-  id: 9,
-  title: "2gether: The Series",
-  country: "Thai",
-  year: 2020,
-  rating: 8.1,
-  episodes: 13,
-  genre: ["Romance", "Comedy", "Youth"],
-  poster: "https://i.mydramalist.com/k4wj6_4f.jpg",
-  description: "A university student pretends to be in a relationship to avoid unwanted attention.",
-  isPopular: true,
-  isRecent: false
-}, {
-  id: 10,
-  title: "Your Name Engraved Herein",
-  country: "Taiwanese",
-  year: 2020,
-  rating: 8.4,
-  episodes: 1,
-  genre: ["Romance", "Drama", "LGBTQ+"],
-  poster: "https://m.media-amazon.com/images/M/MV5BNTBkZjcwOTItMGYyYy00OWM4LWJjZTAtYjRkZWZiMGNjYzNiXkEyXkFqcGdeQXVyNzI1NzMxNzM@._V1_.jpg",
-  description: "Two high school boys navigate their feelings for each other in 1980s Taiwan.",
-  isPopular: false,
-  isRecent: true
-}, {
-  id: 11,
-  title: "Tokyo Revengers",
-  country: "Japanese",
-  year: 2021,
-  rating: 8.7,
-  episodes: 24,
-  genre: ["Action", "Drama", "Supernatural"],
-  poster: "https://m.media-amazon.com/images/M/MV5BMTJkYzI0M2UtOWY3Yy00NzVhLTg5NWItZWM3NWExZTQ5YzBiXkEyXkFqcGdeQXVyMTQ3MjMyMTYz._V1_.jpg",
-  description: "A man travels back in time to save his ex-girlfriend from a gang.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 12,
-  title: "Squid Game",
-  country: "Korean",
-  year: 2021,
-  rating: 9.2,
-  episodes: 9,
-  genre: ["Thriller", "Drama", "Horror"],
-  poster: "https://m.media-amazon.com/images/M/MV5BYWE3MDVkN2EtNjQ5MS00ZDQ4LTliNzYtMjc2YWMzMDEwMTA3XkEyXkFqcGdeQXVyMTEzMTI1Mjk3._V1_.jpg",
-  description: "Desperate people compete in deadly children's games for a massive cash prize.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 13,
-  title: "The Empress",
-  country: "Chinese",
-  year: 2022,
-  rating: 8.0,
-  episodes: 40,
-  genre: ["Historical", "Romance", "Drama"],
-  poster: "https://i.mydramalist.com/BLkrv_4f.jpg",
-  description: "The rise of a young woman who becomes one of China's most powerful empresses.",
-  isPopular: false,
-  isRecent: true
-}, {
-  id: 14,
-  title: "Bad Buddy",
-  country: "Thai",
-  year: 2021,
-  rating: 8.8,
-  episodes: 12,
-  genre: ["Romance", "Comedy", "LGBTQ+"],
-  poster: "https://i.mydramalist.com/2Qo1k_4f.jpg",
-  description: "Two boys from feuding families fall in love despite their parents' rivalry.",
-  isPopular: true,
-  isRecent: true
-}, {
-  id: 15,
-  title: "My School President",
-  country: "Thai",
-  year: 2023,
-  rating: 8.9,
-  episodes: 12,
-  genre: ["Romance", "Comedy", "Youth", "LGBTQ+"],
-  poster: "https://i.mydramalist.com/DLwrB_4f.jpg",
-  description: "A high school love story between two boys in a school band.",
-  isPopular: true,
-  isRecent: true
-}];
+
 const Index = () => {
   const [selectedCountry, setSelectedCountry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -209,9 +33,24 @@ const Index = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
-  const countries = ['All', 'Korean', 'Chinese', 'Thai', 'Japanese', 'Taiwanese'];
+
+  // Fetch dramas from Supabase
+  const { data: dramasData, isLoading, error } = useDramas();
+
+  // Convert database dramas to display format
+  const dramas: DisplayDrama[] = useMemo(() => {
+    if (!dramasData) return [];
+    return dramasData.map((drama, index) => convertDramaForDisplay(drama, index));
+  }, [dramasData]);
+
+  // Get unique countries for filter
+  const countries = useMemo(() => {
+    if (!dramasData) return ['All'];
+    return getUniqueCountries(dramasData);
+  }, [dramasData]);
+
   const filteredDramas = useMemo(() => {
-    let filtered = mockDramas;
+    let filtered = dramas;
 
     // Filter by country
     if (selectedCountry !== 'All') {
@@ -220,26 +59,37 @@ const Index = () => {
 
     // Filter by search query
     if (searchQuery.trim()) {
-      filtered = filtered.filter(drama => drama.title.toLowerCase().includes(searchQuery.toLowerCase()) || drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) || drama.country.toLowerCase().includes(searchQuery.toLowerCase()) || drama.description.toLowerCase().includes(searchQuery.toLowerCase()));
+      filtered = filtered.filter(drama => 
+        drama.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        drama.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        drama.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
     return filtered;
-  }, [selectedCountry, searchQuery]);
+  }, [dramas, selectedCountry, searchQuery]);
+
   const displayedDramas = filteredDramas.slice(0, displayCount);
   const hasMoreDramas = displayedDramas.length < filteredDramas.length;
+
   const loadMoreDramas = () => {
     setDisplayCount(prev => prev + 8);
   };
+
   const clearSearch = () => {
     setSearchQuery('');
   };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     // Search is already handled by the useMemo effect
   };
+
   const openAuthModal = (mode: 'login' | 'signup') => {
     setAuthMode(mode);
     setIsAuthModalOpen(true);
   };
+
   const toggleWatchlist = (dramaId: number) => {
     setWatchlist(prev => {
       const newWatchlist = new Set(prev);
@@ -251,21 +101,38 @@ const Index = () => {
       return newWatchlist;
     });
   };
+
   const renderStars = (rating: number) => {
     const fullStars = Math.floor(rating / 2);
     const hasHalfStar = rating % 2 >= 1;
-    return <div className="flex items-center gap-1">
-        {[...Array(5)].map((_, i) => <Star key={i} className={`w-4 h-4 ${i < fullStars ? 'fill-yellow-400 text-yellow-400' : i === fullStars && hasHalfStar ? 'fill-yellow-400/50 text-yellow-400' : 'text-gray-300'}`} />)}
+    
+    return (
+      <div className="flex items-center gap-1">
+        {[...Array(5)].map((_, i) => (
+          <Star
+            key={i}
+            className={`w-4 h-4 ${
+              i < fullStars
+                ? 'fill-yellow-400 text-yellow-400'
+                : i === fullStars && hasHalfStar
+                ? 'fill-yellow-400/50 text-yellow-400'
+                : 'text-gray-300'
+            }`}
+          />
+        ))}
         <span className="ml-1 text-sm font-medium text-gray-700">{rating}</span>
-      </div>;
+      </div>
+    );
   };
-  const DrameCard = ({
-    drama
-  }: {
-    drama: Drama;
-  }) => <Card className="group cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-2xl bg-white/80 backdrop-blur-sm border-0 shadow-lg overflow-hidden">
+
+  const DrameCard = ({ drama }: { drama: DisplayDrama }) => (
+    <Card className="group cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-2xl bg-white/80 backdrop-blur-sm border-0 shadow-lg overflow-hidden">
       <div className="relative">
-        <img src={drama.poster} alt={drama.title} className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110" />
+        <img
+          src={drama.poster}
+          alt={drama.title}
+          className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <div className="absolute top-4 right-4">
           <Badge variant="secondary" className="bg-white/90 text-gray-800 font-medium">
@@ -273,16 +140,28 @@ const Index = () => {
           </Badge>
         </div>
         <div className="absolute top-4 left-4">
-          <Button variant="ghost" size="icon" onClick={e => {
-          e.preventDefault();
-          e.stopPropagation();
-          toggleWatchlist(drama.id);
-        }} className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${watchlist.has(drama.id) ? 'bg-drama-pink text-white' : 'bg-black/30 text-white hover:bg-drama-pink'}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleWatchlist(drama.id);
+            }}
+            className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${
+              watchlist.has(drama.id)
+                ? 'bg-drama-pink text-white'
+                : 'bg-black/30 text-white hover:bg-drama-pink'
+            }`}
+          >
             <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
           </Button>
         </div>
         <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-          <Button size="sm" className="w-full bg-drama-pink hover:bg-drama-pink-dark text-white">
+          <Button
+            size="sm"
+            className="w-full bg-drama-pink hover:bg-drama-pink-dark text-white"
+          >
             <Play className="w-4 h-4 mr-2" />
             View Details
           </Button>
@@ -300,9 +179,15 @@ const Index = () => {
           {renderStars(drama.rating)}
           
           <div className="flex flex-wrap gap-1">
-            {drama.genre.slice(0, 2).map(genre => <Badge key={genre} variant="outline" className="text-xs border-drama-purple text-drama-purple">
+            {drama.genre.slice(0, 2).map((genre) => (
+              <Badge
+                key={genre}
+                variant="outline"
+                className="text-xs border-drama-purple text-drama-purple"
+              >
                 {genre}
-              </Badge>)}
+              </Badge>
+            ))}
           </div>
           
           <p className="text-sm text-gray-600 line-clamp-2">
@@ -315,21 +200,63 @@ const Index = () => {
               <span>1.2k reviews</span>
             </div>
             <div className="flex gap-2">
-              <Button variant="ghost" size="icon" onClick={e => {
-              e.preventDefault();
-              e.stopPropagation();
-              toggleWatchlist(drama.id);
-            }} className={`h-8 w-8 transition-colors ${watchlist.has(drama.id) ? 'text-drama-pink hover:text-drama-pink-dark' : 'text-gray-400 hover:text-drama-pink'}`}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  toggleWatchlist(drama.id);
+                }}
+                className={`h-8 w-8 transition-colors ${
+                  watchlist.has(drama.id)
+                    ? 'text-drama-pink hover:text-drama-pink-dark'
+                    : 'text-gray-400 hover:text-drama-pink'
+                }`}
+              >
                 <Heart className={`w-4 h-4 ${watchlist.has(drama.id) ? 'fill-current' : ''}`} />
               </Button>
             </div>
           </div>
         </div>
       </CardContent>
-    </Card>;
-  return <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
+    </Card>
+  );
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-drama-pink mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600">Loading dramas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">😞</div>
+          <h3 className="text-xl font-semibold text-gray-700 mb-2">Failed to Load Dramas</h3>
+          <p className="text-gray-500">Please try refreshing the page.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
       {/* Hero Header */}
-      <HeroHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} onSearchSubmit={handleSearch} onClearSearch={clearSearch} />
+      <HeroHeader
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearch}
+        onClearSearch={clearSearch}
+      />
 
       {/* Header with Auth buttons */}
       <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-40">
@@ -345,17 +272,14 @@ const Index = () => {
             </Link>
             
             <nav className="hidden md:flex space-x-6">
-              
-              
-              <Link to="/watchlist" className="flex items-center space-x-1 text-gray-700 hover:text-drama-purple font-medium transition-colors">
-                
-                
+              <Link
+                to="/watchlist"
+                className="flex items-center space-x-1 text-gray-700 hover:text-drama-purple font-medium transition-colors"
+              >
               </Link>
             </nav>
             
             <div className="flex items-center space-x-3">
-              
-              
             </div>
           </div>
         </div>
@@ -365,9 +289,20 @@ const Index = () => {
         {/* Country Filter */}
         <div className="flex justify-center mb-8 sm:mb-12">
           <div className="flex flex-wrap gap-2 sm:gap-3 p-2 bg-white/70 backdrop-blur-sm rounded-full shadow-lg max-w-full overflow-x-auto">
-            {countries.map(country => <Button key={country} variant={selectedCountry === country ? "default" : "ghost"} onClick={() => setSelectedCountry(country)} className={`rounded-full px-3 sm:px-6 py-2 font-medium transition-all duration-300 text-sm sm:text-base whitespace-nowrap ${selectedCountry === country ? 'bg-gradient-drama text-white shadow-lg' : 'text-gray-600 hover:text-drama-purple hover:bg-drama-purple/10'}`}>
+            {countries.map((country) => (
+              <Button
+                key={country}
+                variant={selectedCountry === country ? "default" : "ghost"}
+                onClick={() => setSelectedCountry(country)}
+                className={`rounded-full px-3 sm:px-6 py-2 font-medium transition-all duration-300 text-sm sm:text-base whitespace-nowrap ${
+                  selectedCountry === country
+                    ? 'bg-gradient-drama text-white shadow-lg'
+                    : 'text-gray-600 hover:text-drama-purple hover:bg-drama-purple/10'
+                }`}
+              >
                 {country}
-              </Button>)}
+              </Button>
+            ))}
           </div>
         </div>
 
@@ -380,34 +315,59 @@ const Index = () => {
             </h3>
           </div>
           
-          {filteredDramas.length === 0 ? <div className="text-center py-12">
+          {filteredDramas.length === 0 ? (
+            <div className="text-center py-12">
               <div className="text-6xl mb-4">😔</div>
               <h3 className="text-xl font-semibold text-gray-700 mb-2">No Results Found</h3>
               <p className="text-gray-500">
-                {searchQuery ? `No dramas match "${searchQuery}". Try a different search term.` : `No dramas available for ${selectedCountry}.`}
+                {searchQuery
+                  ? `No dramas match "${searchQuery}". Try a different search term.`
+                  : `No dramas available for ${selectedCountry}.`}
               </p>
-              {searchQuery && <Button onClick={clearSearch} className="mt-4 bg-gradient-drama text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300">
+              {searchQuery && (
+                <Button
+                  onClick={clearSearch}
+                  className="mt-4 bg-gradient-drama text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300"
+                >
                   Clear Search
-                </Button>}
-            </div> : <>
+                </Button>
+              )}
+            </div>
+          ) : (
+            <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
-                {displayedDramas.map(drama => <Link key={drama.id} to={`/drama/${drama.id}`}>
+                {displayedDramas.map((drama) => (
+                  <Link key={drama.id} to={`/drama/${drama.id}`}>
                     <DrameCard drama={drama} />
-                  </Link>)}
+                  </Link>
+                ))}
               </div>
               
               {/* Load More Button */}
-              {hasMoreDramas && <div className="text-center mt-8 sm:mt-12">
-                  <Button onClick={loadMoreDramas} size="lg" className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
+              {hasMoreDramas && (
+                <div className="text-center mt-8 sm:mt-12">
+                  <Button
+                    onClick={loadMoreDramas}
+                    size="lg"
+                    className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300"
+                  >
                     Load More Dramas
                   </Button>
-                </div>}
-            </>}
+                </div>
+              )}
+            </>
+          )}
         </section>
       </div>
 
       {/* Auth Modal */}
-      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} initialMode={authMode} />
-    </div>;
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        initialMode={authMode}
+      />
+    </div>
+  );
 };
+
 export default Index;
