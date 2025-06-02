@@ -4,92 +4,8 @@ import { Link } from 'react-router-dom';
 import { Play, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-
-// Sample drama data
-const dramasData = [
-  {
-    id: 1,
-    title: "The Prisoner of Beauty",
-    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
-    type: "TVSeries",
-    region: "South Korea",
-    status: "Ongoing",
-    episode: 36,
-    label: "Unlock All Ep",
-    subtitles: ["English", "Korean"]
-  },
-  {
-    id: 2,
-    title: "Dear Hongrang",
-    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
-    type: "TVSeries",
-    region: "South Korea",
-    status: "Completed",
-    episode: 11,
-    subtitles: ["English", "Korean"]
-  },
-  {
-    id: 3,
-    title: "Ang Mutya ng Section E",
-    poster: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=300&h=400&fit=crop",
-    type: "TVSeries",
-    region: "Philippine",
-    status: "Ongoing",
-    episode: 19,
-    subtitles: ["English", "Filipino"]
-  },
-  {
-    id: 4,
-    title: "Be Passionately in Love",
-    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
-    type: "TVSeries",
-    region: "Chinese",
-    status: "Completed",
-    episode: 11,
-    subtitles: ["English", "Chinese"]
-  },
-  {
-    id: 5,
-    title: "Oh My Ghost Clients",
-    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
-    type: "Movie",
-    region: "Thailand",
-    status: "Completed",
-    episode: 0,
-    label: "Coming May 30",
-    subtitles: ["English", "Thai"]
-  },
-  {
-    id: 6,
-    title: "Knock Out",
-    poster: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=300&h=400&fit=crop",
-    type: "TVSeries",
-    region: "South Korea",
-    status: "Ongoing",
-    episode: 5,
-    subtitles: ["English", "Korean"]
-  },
-  {
-    id: 7,
-    title: "Fight For You",
-    poster: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=400&fit=crop",
-    type: "Anime",
-    region: "Japanese",
-    status: "Ongoing",
-    episode: 12,
-    subtitles: ["English", "Japanese"]
-  },
-  {
-    id: 8,
-    title: "Soul Land",
-    poster: "https://images.unsplash.com/photo-1594736797933-d0400847d7b6?w=300&h=400&fit=crop",
-    type: "Anime",
-    region: "Chinese",
-    status: "Ongoing",
-    episode: 104,
-    subtitles: ["English", "Chinese"]
-  }
-];
+import { useDramas } from '@/hooks/useDramas';
+import { convertDramaForDisplay } from '@/utils/dramaUtils';
 
 const filterOptions = {
   contentType: ['All', 'TVSeries', 'Movie', 'Anime', 'Hollywood'],
@@ -108,8 +24,30 @@ const Explore = () => {
     sort: 'Popular'
   });
 
+  // Fetch dramas from Supabase
+  const { data: dramasData, isLoading, error } = useDramas();
+
+  // Convert database dramas to display format
+  const dramas = useMemo(() => {
+    if (!dramasData) return [];
+    return dramasData.map((drama, index) => {
+      const converted = convertDramaForDisplay(drama, index);
+      return {
+        id: converted.id,
+        title: converted.title,
+        poster: converted.poster,
+        type: drama.category || 'TVSeries',
+        region: converted.country,
+        status: drama.aired && drama.aired.includes('2024') ? 'Ongoing' : 'Completed',
+        episode: converted.episodes,
+        label: converted.rating >= 9.0 ? 'Top Rated' : undefined,
+        subtitles: ['English', converted.country === 'Korean' ? 'Korean' : converted.country === 'Chinese' ? 'Chinese' : converted.country === 'Thai' ? 'Thai' : converted.country === 'Japanese' ? 'Japanese' : 'English']
+      };
+    });
+  }, [dramasData]);
+
   const filteredDramas = useMemo(() => {
-    let filtered = [...dramasData];
+    let filtered = [...dramas];
 
     // Apply content type filter
     if (filters.contentType !== 'All') {
@@ -141,7 +79,7 @@ const Explore = () => {
     }
 
     return filtered;
-  }, [filters]);
+  }, [dramas, filters]);
 
   const handleFilterChange = (category: keyof typeof filters, value: string) => {
     setFilters(prev => ({
@@ -149,6 +87,31 @@ const Explore = () => {
       [category]: value
     }));
   };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-white mx-auto mb-4"></div>
+          <p className="text-lg">Loading dramas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">😞</div>
+          <h3 className="text-xl font-semibold mb-2">Failed to Load Dramas</h3>
+          <p className="text-gray-400">Please try refreshing the page.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
@@ -294,8 +257,9 @@ const Explore = () => {
         {filteredDramas.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredDramas.map((drama) => (
-              <div
+              <Link
                 key={drama.id}
+                to={`/drama/${drama.id}`}
                 className="group cursor-pointer transform transition-all duration-300 hover:scale-105 animate-fade-in"
               >
                 <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-gray-800">
@@ -336,7 +300,7 @@ const Explore = () => {
                     <span className="text-xs text-gray-400">{drama.status}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
