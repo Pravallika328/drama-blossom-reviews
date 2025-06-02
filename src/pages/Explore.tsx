@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, User } from 'lucide-react';
@@ -35,7 +34,7 @@ const Explore = () => {
       return {
         id: converted.id,
         title: converted.title,
-        poster: converted.poster,
+        poster: drama.url || 'https://placehold.co/400x600?text=No+Image',
         type: drama.category || 'TVSeries',
         region: converted.country,
         status: drama.aired && drama.aired.includes('2024') ? 'Ongoing' : 'Completed',
