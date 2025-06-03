@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Heart, Play, Users, Search, X, User } from 'lucide-react';
@@ -37,16 +36,26 @@ const Index = () => {
   // Fetch dramas from Supabase
   const { data: dramasData, isLoading, error } = useDramas();
 
-  // Convert database dramas to display format
+  // Convert database dramas to display format and filter by release year
   const dramas: DisplayDrama[] = useMemo(() => {
     if (!dramasData) return [];
-    return dramasData.map((drama, index) => convertDramaForDisplay(drama, index));
+    
+    return dramasData
+      .map((drama, index) => convertDramaForDisplay(drama, index))
+      .filter(drama => drama.year > 2020); // Only show dramas released after 2020
   }, [dramasData]);
 
-  // Get unique countries for filter
+  // Get unique countries for filter (only from recent dramas)
   const countries = useMemo(() => {
     if (!dramasData) return ['All'];
-    return getUniqueCountries(dramasData);
+    
+    // Filter database dramas by year before getting countries
+    const recentDramas = dramasData.filter(drama => {
+      const year = drama.aired ? parseInt(drama.aired.split('-')[0]) || 2020 : 2020;
+      return year > 2020;
+    });
+    
+    return getUniqueCountries(recentDramas);
   }, [dramasData]);
 
   const filteredDramas = useMemo(() => {
@@ -163,7 +172,7 @@ const Index = () => {
             className="w-full bg-drama-pink hover:bg-drama-pink-dark text-white"
           >
             <Play className="w-4 h-4 mr-2" />
-            View Details
+            Watch Now
           </Button>
         </div>
       </div>
@@ -306,23 +315,23 @@ const Index = () => {
           </div>
         </div>
 
-        {/* All Dramas Section */}
+        {/* Recent Dramas Section */}
         <section>
           <div className="flex items-center gap-3 mb-6 sm:mb-8">
             <div className="w-1 h-6 sm:h-8 bg-gradient-drama rounded-full" />
             <h3 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              {searchQuery ? `Search Results (${filteredDramas.length})` : 'All Dramas'}
+              {searchQuery ? `Search Results (${filteredDramas.length})` : 'Recent Dramas (2021+)'}
             </h3>
           </div>
           
           {filteredDramas.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">😔</div>
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">No Results Found</h3>
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">No Recent Dramas Found</h3>
               <p className="text-gray-500">
                 {searchQuery
-                  ? `No dramas match "${searchQuery}". Try a different search term.`
-                  : `No dramas available for ${selectedCountry}.`}
+                  ? `No recent dramas (2021+) match "${searchQuery}". Try a different search term.`
+                  : `No recent dramas available for ${selectedCountry}.`}
               </p>
               {searchQuery && (
                 <Button
@@ -351,7 +360,7 @@ const Index = () => {
                     size="lg"
                     className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300"
                   >
-                    Load More Dramas
+                    Load More Recent Dramas
                   </Button>
                 </div>
               )}
