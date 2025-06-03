@@ -8,10 +8,10 @@ import { convertDramaForDisplay } from '@/utils/dramaUtils';
 
 const filterOptions = {
   contentType: ['All', 'TVSeries', 'Movie', 'Anime', 'Hollywood'],
-  subtitles: ['All Subtitles', 'English', 'Khmer', 'Indonesian', 'Malay', 'Thai', 'Arabic'],
+  subtitles: ['All Subtitles', 'English', 'Korean', 'Chinese', 'Indonesian', 'Thai'],
   region: ['All Regions', 'South Korea', 'Chinese', 'United States', 'Thailand', 'Philippine', 'Japanese', 'Hong Kong', 'Taiwan'],
   status: ['All', 'Ongoing', 'Completed', 'Upcoming'],
-  sort: ['Popular', 'Last Update', 'Release Date']
+  sort: ['Popular', 'Last Update']
 };
 
 const Explore = () => {
