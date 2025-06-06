@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, Heart, Play, Users, Search, X, User } from 'lucide-react';
+import { Star, Heart, Play, Users, Search, Menu, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -68,6 +68,9 @@ const Index = () => {
 
     return filtered;
   }, [dramas, selectedCountry]);
+
+  const popularDramas = filteredDramas.filter(drama => drama.isPopular);
+  const recentDramas = filteredDramas.filter(drama => drama.isRecent);
 
   const displayedDramas = filteredDramas.slice(0, displayCount);
   const hasMoreDramas = displayedDramas.length < filteredDramas.length;
@@ -253,40 +256,112 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
-      {/* Hero Header */}
-      <HeroHeader
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSearchSubmit={handleSearch}
-        onClearSearch={clearSearch}
-      />
-
-      {/* Header with Auth buttons */}
-      <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-40">
-        <div className="container mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-drama rounded-full flex items-center justify-center">
-                <Play className="w-4 h-4 text-white" />
-              </div>
-              <h1 className="text-lg font-bold bg-gradient-drama bg-clip-text text-transparent">
-                DramaBlossom
+      {/* Hero Section */}
+      <section className="relative min-h-[80vh] flex items-center overflow-hidden bg-gradient-to-br from-gray-900 via-purple-950 to-gray-900 py-16">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop&q=80')] bg-cover bg-center opacity-10" />
+        <div className="container mx-auto px-4 sm:px-6 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Left Side - Search Section */}
+            <div className="text-left lg:pr-12">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-6 leading-tight animate-fade-in">
+                Discover Your Next
+                <span className="block bg-gradient-to-r from-drama-pink to-drama-purple bg-clip-text text-transparent mt-2">
+                  Obsession in Asian Drama
+                </span>
               </h1>
-            </Link>
-            
-            <nav className="hidden md:flex space-x-6">
-              <Link
-                to="/watchlist"
-                className="flex items-center space-x-1 text-gray-700 hover:text-drama-purple font-medium transition-colors"
-              >
-              </Link>
-            </nav>
-            
-            <div className="flex items-center space-x-3">
+              <p className="text-lg sm:text-xl text-gray-300 mb-10 max-w-xl animate-fade-in opacity-90">
+                Dive into a curated world of Korean, Chinese, Thai, and Japanese dramas. Read reviews, connect with fans, and find your perfect watch.
+              </p>
+              
+              {/* Search Bar */}
+              <div className="max-w-lg animate-scale-in">
+                <form onSubmit={handleSearch} className="relative rounded-full shadow-xl overflow-hidden">
+                  <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Input
+                    type="text"
+                    placeholder="Search for dramas, actors, genres..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-14 pr-4 py-4 w-full bg-white/15 backdrop-blur-md border-0 text-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-drama-purple focus:ring-opacity-50 outline-none transition-all duration-300"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  )}
+                </form>
+              </div>
+              
+              <div className="flex flex-wrap gap-4 mt-10 animate-scale-in">
+                <Button
+                  size="lg"
+                  className="bg-gradient-to-r from-drama-pink to-drama-red text-white font-semibold px-10 py-7 rounded-full shadow-lg hover:shadow-xl hover:scale-[1.03] transition-all duration-300 text-lg tracking-wide"
+                >
+                  Start Exploring
+                </Button>
+              </div>
+            </div>
+
+            {/* Right Side - Top 5 Dramas */}
+            <div className="relative lg:pl-12">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-1 h-8 bg-gradient-drama rounded-full" />
+                <h3 className="text-2xl font-bold text-white">Top 5 Dramas This Week</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-5">
+                {popularDramas.slice(0, 5).map((drama, index) => (
+                  <Link 
+                    key={drama.id} 
+                    to={`/drama/${drama.id}`}
+                    className="group block bg-white/10 backdrop-blur-md rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+                  >
+                    <div className="flex items-center">
+                      <div className="relative w-24 h-36 flex-shrink-0">
+                        <img
+                          src={drama.poster}
+                          alt={drama.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2 left-2 w-7 h-7 bg-drama-pink rounded-full flex items-center justify-center text-white font-bold text-sm shadow-md">
+                          {index + 1}
+                        </div>
+                        {/* Country Badge */}
+                        <div className="absolute bottom-2 left-2">
+                           <Badge variant="secondary" className="bg-white/30 text-white text-xs font-medium py-1 px-2 rounded-full">
+                             {drama.country}
+                           </Badge>
+                         </div>
+                      </div>
+                      <div className="flex-1 p-4">
+                        <h4 className="font-semibold text-lg text-white group-hover:text-drama-pink transition-colors line-clamp-2">
+                          {drama.title}
+                        </h4>
+                        <p className="text-sm text-gray-400 mb-2">{drama.year} • {drama.episodes} episodes</p>
+                        {renderStars(drama.rating)}
+                        <div className="flex flex-wrap gap-1 mt-3">
+                          {drama.genre.slice(0, 2).map((genre) => (
+                            <Badge
+                              key={genre}
+                              variant="outline"
+                              className="text-xs border-drama-pink/50 text-drama-pink bg-drama-pink/10"
+                            >
+                              {genre}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </header>
+      </section>
 
       <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Country Filter */}
@@ -309,47 +384,34 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Recent Dramas Section */}
-        <section>
-          <div className="flex items-center gap-3 mb-6 sm:mb-8">
-            <div className="w-1 h-6 sm:h-8 bg-gradient-drama rounded-full" />
-            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Recent Dramas (2021+)
-            </h3>
+        {/* Popular Dramas */}
+        <section className="mb-16">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-1 h-8 bg-gradient-drama rounded-full" />
+            <h3 className="text-3xl font-bold text-gray-900">Popular Dramas</h3>
           </div>
-          
-          {filteredDramas.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">😔</div>
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">No Recent Dramas Found</h3>
-              <p className="text-gray-500">
-                No recent dramas available for {selectedCountry}.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
-                {displayedDramas.map((drama) => (
-                  <Link key={drama.id} to={`/drama/${drama.id}`}>
-                    <DrameCard drama={drama} />
-                  </Link>
-                ))}
-              </div>
-              
-              {/* Load More Button */}
-              {hasMoreDramas && (
-                <div className="text-center mt-8 sm:mt-12">
-                  <Button
-                    onClick={loadMoreDramas}
-                    size="lg"
-                    className="bg-gradient-drama text-white font-semibold px-6 sm:px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300"
-                  >
-                    Load More Recent Dramas
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+            {popularDramas.map((drama) => (
+              <Link key={drama.id} to={`/drama/${drama.id}`}>
+                <DrameCard drama={drama} />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Recent Dramas */}
+        <section>
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-1 h-8 bg-gradient-to-b from-drama-red to-drama-pink rounded-full" />
+            <h3 className="text-3xl font-bold text-gray-900">Recent Releases</h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+            {recentDramas.map((drama) => (
+              <Link key={drama.id} to={`/drama/${drama.id}`}>
+                <DrameCard drama={drama} />
+              </Link>
+            ))}
+          </div>
         </section>
       </div>
 
