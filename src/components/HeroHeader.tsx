@@ -73,13 +73,13 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch dramas from database
-  const { data: dramasData, isLoading } = useDramas();
+  const { data: dramasResponse, isLoading } = useDramas();
 
   // Get top 5 dramas from 2022+
   const topDramas = useMemo(() => {
-    if (!dramasData) return [];
+    if (!dramasResponse?.data) return [];
     
-    const convertedDramas = dramasData.map((drama, index) => convertDramaForDisplay(drama, index));
+    const convertedDramas = dramasResponse.data.map((drama, index) => convertDramaForDisplay(drama, index));
     
     // Filter dramas from 2022+ and sort by rating
     const recentDramas = convertedDramas
@@ -94,7 +94,7 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
       tagline: getTagline(drama.title, drama.genre),
       shortDescription: getShortDescription(drama.title, drama.description)
     }));
-  }, [dramasData]);
+  }, [dramasResponse]);
 
   // Close dropdown when clicking outside
   useEffect(() => {

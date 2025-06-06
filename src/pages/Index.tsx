@@ -33,17 +33,19 @@ const Index = () => {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
 
-  // Fetch dramas from Supabase
-  const { data: dramasData, isLoading, error } = useDramas();
+  // Fetch dramas from Supabase with search
+  const { data: dramasResponse, isLoading, error } = useDramas({
+    searchQuery: searchQuery
+  });
 
   // Convert database dramas to display format and filter by release year
   const dramas: DisplayDrama[] = useMemo(() => {
-    if (!dramasData) return [];
+    if (!dramasResponse?.data) return [];
     
-    return dramasData
+    return dramasResponse.data
       .map((drama, index) => convertDramaForDisplay(drama, index))
       .filter(drama => drama.year > 2020); // Only show dramas released after 2020
-  }, [dramasData]);
+  }, [dramasResponse]);
 
   // Get unique countries for filter (only from recent dramas)
   const countries = useMemo(() => {
@@ -62,17 +64,8 @@ const Index = () => {
       filtered = filtered.filter(drama => drama.country === selectedCountry);
     }
 
-    // Filter by search query
-    if (searchQuery.trim()) {
-      filtered = filtered.filter(drama => 
-        drama.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        drama.genre.some(g => g.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        drama.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        drama.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
     return filtered;
-  }, [dramas, selectedCountry, searchQuery]);
+  }, [dramas, selectedCountry]);
 
   const displayedDramas = filteredDramas.slice(0, displayCount);
   const hasMoreDramas = displayedDramas.length < filteredDramas.length;
@@ -87,7 +80,7 @@ const Index = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // Search is already handled by the useMemo effect
+    // Search is already handled by the useDramas hook
   };
 
   const openAuthModal = (mode: 'login' | 'signup') => {
