@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, User, ChevronDown, ChevronLeft, ChevronRight, Search, X, Heart, LogIn, UserPlus, Settings, LogOut } from 'lucide-react';
@@ -28,6 +27,39 @@ interface HeroHeaderProps {
   onSearchSubmit?: (e: React.FormEvent) => void;
   onClearSearch?: () => void;
 }
+
+// Helper functions defined before they are used
+const getTagline = (title: string, genres: string[]) => {
+  const taglines: { [key: string]: string } = {
+    "Crash Landing on You": "A love story that transcends borders",
+    "Business Proposal": "When fake becomes real",
+    "The Untamed": "An epic tale of friendship and destiny",
+    "Twenty Five Twenty One": "Youth, dreams, and first love",
+    "Squid Game": "A deadly game of survival",
+    "Vincenzo": "Justice served with a twist",
+    "Hospital Playlist": "Friendship that heals hearts",
+    "Start-Up": "Dreams, love, and tech innovation",
+    "True Beauty": "Beauty beyond appearances"
+  };
+  
+  return taglines[title] || `${genres[0] || 'Drama'} • ${genres[1] || 'Romance'}`;
+};
+
+const getShortDescription = (title: string, originalDesc: string) => {
+  const customDescriptions: { [key: string]: string } = {
+    "Crash Landing on You": "When a South Korean heiress crash lands in North Korea, an unlikely romance blooms with a North Korean officer.",
+    "Business Proposal": "A CEO and employee's fake relationship leads to unexpected romance and corporate drama.",
+    "The Untamed": "Two soulmates unite to eliminate an ominous threat in this fantasy epic.",
+    "Twenty Five Twenty One": "A coming-of-age story about youth chasing their dreams during difficult times.",
+    "Squid Game": "Desperate people compete in deadly children's games for a massive cash prize.",
+    "Vincenzo": "An Italian-Korean mafia lawyer fights corruption with his own brand of justice.",
+    "Hospital Playlist": "Five doctors navigate life, friendship, and love while saving lives.",
+    "Start-Up": "Young entrepreneurs chase their dreams in Korea's competitive tech industry.",
+    "True Beauty": "A girl transforms her appearance and learns about real beauty and self-acceptance."
+  };
+  
+  return customDescriptions[title] || originalDesc.slice(0, 150) + '...';
+};
 
 const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearSearch }: HeroHeaderProps) => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -63,38 +95,6 @@ const HeroHeader = ({ searchQuery = '', onSearchChange, onSearchSubmit, onClearS
       shortDescription: getShortDescription(drama.title, drama.description)
     }));
   }, [dramasData]);
-
-  const getTagline = (title: string, genres: string[]) => {
-    const taglines: { [key: string]: string } = {
-      "Crash Landing on You": "A love story that transcends borders",
-      "Business Proposal": "When fake becomes real",
-      "The Untamed": "An epic tale of friendship and destiny",
-      "Twenty Five Twenty One": "Youth, dreams, and first love",
-      "Squid Game": "A deadly game of survival",
-      "Vincenzo": "Justice served with a twist",
-      "Hospital Playlist": "Friendship that heals hearts",
-      "Start-Up": "Dreams, love, and tech innovation",
-      "True Beauty": "Beauty beyond appearances"
-    };
-    
-    return taglines[title] || `${genres[0] || 'Drama'} • ${genres[1] || 'Romance'}`;
-  };
-
-  const getShortDescription = (title: string, originalDesc: string) => {
-    const customDescriptions: { [key: string]: string } = {
-      "Crash Landing on You": "When a South Korean heiress crash lands in North Korea, an unlikely romance blooms with a North Korean officer.",
-      "Business Proposal": "A CEO and employee's fake relationship leads to unexpected romance and corporate drama.",
-      "The Untamed": "Two soulmates unite to eliminate an ominous threat in this fantasy epic.",
-      "Twenty Five Twenty One": "A coming-of-age story about youth chasing their dreams during difficult times.",
-      "Squid Game": "Desperate people compete in deadly children's games for a massive cash prize.",
-      "Vincenzo": "An Italian-Korean mafia lawyer fights corruption with his own brand of justice.",
-      "Hospital Playlist": "Five doctors navigate life, friendship, and love while saving lives.",
-      "Start-Up": "Young entrepreneurs chase their dreams in Korea's competitive tech industry.",
-      "True Beauty": "A girl transforms her appearance and learns about real beauty and self-acceptance."
-    };
-    
-    return customDescriptions[title] || originalDesc.slice(0, 150) + '...';
-  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
