@@ -47,16 +47,12 @@ const Index = () => {
 
   // Get unique countries for filter (only from recent dramas)
   const countries = useMemo(() => {
-    if (!dramasData) return ['All'];
+    if (!dramas.length) return ['All'];
     
-    // Filter database dramas by year before getting countries
-    const recentDramas = dramasData.filter(drama => {
-      const year = drama.aired ? parseInt(drama.aired.split('-')[0]) || 2020 : 2020;
-      return year > 2020;
-    });
-    
-    return getUniqueCountries(recentDramas);
-  }, [dramasData]);
+    // Use the already filtered dramas array instead of processing dramasData again
+    const countryList = dramas.map(drama => drama.country).filter(Boolean);
+    return ['All', ...Array.from(new Set(countryList))];
+  }, [dramas]);
 
   const filteredDramas = useMemo(() => {
     let filtered = dramas;
