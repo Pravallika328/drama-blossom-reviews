@@ -1,6 +1,5 @@
-
-import { useState, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Play, User, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +18,8 @@ const filterOptions = {
 };
 
 const Explore = () => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
     contentType: 'All',
@@ -30,6 +30,14 @@ const Explore = () => {
   });
 
   const pageSize = 50;
+
+  // Set search query from URL params on component mount
+  useEffect(() => {
+    const searchFromUrl = searchParams.get('search');
+    if (searchFromUrl) {
+      setSearchQuery(searchFromUrl);
+    }
+  }, [searchParams]);
 
   // Fetch dramas from Supabase with filters and pagination
   const { data: dramasResponse, isLoading, error } = useDramas({
@@ -72,7 +80,13 @@ const Explore = () => {
   const handleSearchSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
     setCurrentPage(1); // Reset to first page when searching
-  }, []);
+    // Update URL with search query
+    if (searchQuery.trim()) {
+      setSearchParams({ search: searchQuery.trim() });
+    } else {
+      setSearchParams({});
+    }
+  }, [searchQuery, setSearchParams]);
 
   const handlePageChange = useCallback((page: number) => {
     setCurrentPage(page);
@@ -89,7 +103,8 @@ const Explore = () => {
     });
     setSearchQuery('');
     setCurrentPage(1);
-  }, []);
+    setSearchParams({});
+  }, [setSearchParams]);
 
   // Loading state
   if (isLoading) {

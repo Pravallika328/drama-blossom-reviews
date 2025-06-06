@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Star, Heart, Play, Users, Search, X, User } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,10 +32,12 @@ const Index = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
+  
+  const navigate = useNavigate();
 
-  // Fetch dramas from Supabase with search
+  // Fetch dramas from Supabase without search for home page
   const { data: dramasResponse, isLoading, error } = useDramas({
-    searchQuery: searchQuery
+    pageSize: 100
   });
 
   // Convert database dramas to display format and filter by release year
@@ -80,7 +82,10 @@ const Index = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // Search is already handled by the useDramas hook
+    if (searchQuery.trim()) {
+      // Navigate to explore page with search query
+      navigate(`/explore?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
   };
 
   const openAuthModal = (mode: 'login' | 'signup') => {
@@ -309,7 +314,7 @@ const Index = () => {
           <div className="flex items-center gap-3 mb-6 sm:mb-8">
             <div className="w-1 h-6 sm:h-8 bg-gradient-drama rounded-full" />
             <h3 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              {searchQuery ? `Search Results (${filteredDramas.length})` : 'Recent Dramas (2021+)'}
+              Recent Dramas (2021+)
             </h3>
           </div>
           
@@ -318,18 +323,8 @@ const Index = () => {
               <div className="text-6xl mb-4">😔</div>
               <h3 className="text-xl font-semibold text-gray-700 mb-2">No Recent Dramas Found</h3>
               <p className="text-gray-500">
-                {searchQuery
-                  ? `No recent dramas (2021+) match "${searchQuery}". Try a different search term.`
-                  : `No recent dramas available for ${selectedCountry}.`}
+                No recent dramas available for {selectedCountry}.
               </p>
-              {searchQuery && (
-                <Button
-                  onClick={clearSearch}
-                  className="mt-4 bg-gradient-drama text-white font-semibold px-6 py-2 rounded-full hover:shadow-lg transition-all duration-300"
-                >
-                  Clear Search
-                </Button>
-              )}
             </div>
           ) : (
             <>
