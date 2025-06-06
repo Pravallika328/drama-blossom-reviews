@@ -22,15 +22,76 @@ export interface Drama {
   url: string | null;
 }
 
-export const useDramas = () => {
+interface UseDramasParams {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  contentType?: string;
+  region?: string;
+  status?: string;
+  sortBy?: string;
+}
+
+export const useDramas = (params: UseDramasParams = {}) => {
+  const { 
+    page = 1, 
+    pageSize = 50, 
+    searchQuery = '', 
+    contentType = 'All',
+    region = 'All Regions',
+    status = 'All',
+    sortBy = 'Popular'
+  } = params;
+
   return useQuery({
-    queryKey: ['dramas'],
+    queryKey: ['dramas', page, pageSize, searchQuery, contentType, region, status, sortBy],
     queryFn: async () => {
-      console.log('Fetching dramas from Supabase...');
-      const { data, error } = await supabase
+      console.log('Fetching dramas from Supabase with params:', params);
+      
+      let query = supabase
         .from('asiandramas')
-        .select('*')
-        .order('rating', { ascending: false });
+        .select('*', { count: 'exact' });
+
+      // Apply search filter
+      if (searchQuery) {
+        query = query.or(`name.ilike.%${searchQuery}%,synopsis.ilike.%${searchQuery}%,cast_names.ilike.%${searchQuery}%,genre_names.ilike.%${searchQuery}%`);
+      }
+
+      // Apply content type filter
+      if (contentType !== 'All') {
+        query = query.eq('category', contentType);
+      }
+
+      // Apply region filter
+      if (region !== 'All Regions') {
+        query = query.eq('country', region);
+      }
+
+      // Apply status filter (based on aired date)
+      if (status !== 'All') {
+        const currentYear = new Date().getFullYear();
+        if (status === 'Ongoing') {
+          query = query.like('aired', `%${currentYear}%`);
+        } else if (status === 'Completed') {
+          query = query.not('aired', 'like', `%${currentYear}%`);
+        }
+      }
+
+      // Apply sorting
+      if (sortBy === 'Popular') {
+        query = query.order('rating', { ascending: false });
+      } else if (sortBy === 'Last Update') {
+        query = query.order('aired', { ascending: false });
+      } else if (sortBy === 'Release Date') {
+        query = query.order('aired', { ascending: false });
+      }
+
+      // Apply pagination
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+
+      const { data, error, count } = await query;
 
       if (error) {
         console.error('Error fetching dramas:', error);
@@ -38,7 +99,12 @@ export const useDramas = () => {
       }
 
       console.log('Fetched dramas:', data);
-      return data as Drama[];
+      return {
+        data: data as Drama[],
+        totalCount: count || 0,
+        totalPages: Math.ceil((count || 0) / pageSize),
+        currentPage: page
+      };
     },
   });
 };
