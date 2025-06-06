@@ -1,11 +1,15 @@
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Heart, Clock, Star, Trash2, Eye } from 'lucide-react';
+import { Play, Heart, Clock, Star, Trash2, Eye, Users, Calendar, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useDramas } from '@/hooks/useDramas';
+import { getWatchlistFromCookie, saveWatchlistToCookie, hasCookieConsent } from '@/utils/cookieUtils';
+import { convertDramaForDisplay } from '@/utils/dramaUtils';
+import { CookieConsent } from '@/components/CookieConsent';
+import { useToast } from '@/hooks/use-toast';
 
 interface WatchlistDrama {
   id: number;
@@ -85,32 +89,59 @@ const mockWatchLaterDramas: WatchlistDrama[] = [
 ];
 
 const Watchlist = () => {
-  const [watchlistDramas, setWatchlistDramas] = useState(mockWatchlistDramas);
-  const [watchLaterDramas, setWatchLaterDramas] = useState(mockWatchLaterDramas);
+  const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
+  const [watchedDramas, setWatchedDramas] = useState<Set<number>>(new Set());
   const [activeTab, setActiveTab] = useState('watchlist');
+  const { data: dramasResponse, isLoading } = useDramas({
+    pageSize: 100
+  });
+  const { toast } = useToast();
 
-  const removeFromWatchlist = (dramaId: number) => {
-    setWatchlistDramas(prev => prev.filter(drama => drama.id !== dramaId));
-  };
+  // Load watchlist and watched dramas from cookies on component mount
+  useEffect(() => {
+    const savedWatchlist = getWatchlistFromCookie();
+    setWatchlist(savedWatchlist);
+    // You can add another cookie for watched dramas if needed
+  }, []);
 
-  const removeFromWatchLater = (dramaId: number) => {
-    setWatchLaterDramas(prev => prev.filter(drama => drama.id !== dramaId));
-  };
-
-  const markAsWatched = (dramaId: number) => {
-    setWatchlistDramas(prev => 
-      prev.map(drama => 
-        drama.id === dramaId ? { ...drama, watched: !drama.watched } : drama
-      )
-    );
-  };
-
-  const moveToWatchlist = (dramaId: number) => {
-    const drama = watchLaterDramas.find(d => d.id === dramaId);
-    if (drama) {
-      setWatchlistDramas(prev => [...prev, { ...drama, watched: false }]);
-      removeFromWatchLater(dramaId);
+  const toggleWatchlist = (dramaId: number) => {
+    if (!hasCookieConsent()) {
+      toast({
+        title: "Cookie Consent Required",
+        description: "Please accept cookies to use the watchlist feature.",
+        variant: "destructive",
+      });
+      return;
     }
+
+    setWatchlist(prev => {
+      const newWatchlist = new Set(prev);
+      if (newWatchlist.has(dramaId)) {
+        newWatchlist.delete(dramaId);
+        // Also remove from watched if it was watched
+        setWatchedDramas(prev => {
+          const newWatched = new Set(prev);
+          newWatched.delete(dramaId);
+          return newWatched;
+        });
+      } else {
+        newWatchlist.add(dramaId);
+      }
+      saveWatchlistToCookie(newWatchlist);
+      return newWatchlist;
+    });
+  };
+
+  const toggleWatched = (dramaId: number) => {
+    setWatchedDramas(prev => {
+      const newWatched = new Set(prev);
+      if (newWatched.has(dramaId)) {
+        newWatched.delete(dramaId);
+      } else {
+        newWatched.add(dramaId);
+      }
+      return newWatched;
+    });
   };
 
   const renderStars = (rating: number) => {
@@ -135,12 +166,7 @@ const Watchlist = () => {
     );
   };
 
-  const WatchlistCard = ({ drama, onRemove, onMarkWatched, showWatchedOption = false }: {
-    drama: WatchlistDrama;
-    onRemove: (id: number) => void;
-    onMarkWatched?: (id: number) => void;
-    showWatchedOption?: boolean;
-  }) => (
+  const WatchlistCard = ({ drama }: { drama: WatchlistDrama }) => (
     <Card className="group cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-xl bg-white/80 backdrop-blur-sm border-0 shadow-lg overflow-hidden">
       <div className="relative">
         <img 
@@ -148,7 +174,7 @@ const Watchlist = () => {
           alt={drama.title}
           className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
         />
-        {drama.watched && (
+        {watchedDramas.has(drama.id) && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <div className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
               ✓ Watched
@@ -167,30 +193,28 @@ const Watchlist = () => {
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              onRemove(drama.id);
+              toggleWatchlist(drama.id);
             }}
             className="h-8 w-8 rounded-full bg-red-500/80 text-white hover:bg-red-600 backdrop-blur-sm transition-all duration-300"
           >
             <Trash2 className="w-4 h-4" />
           </Button>
-          {showWatchedOption && onMarkWatched && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onMarkWatched(drama.id);
-              }}
-              className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${
-                drama.watched 
-                  ? 'bg-green-500/80 text-white hover:bg-green-600' 
-                  : 'bg-blue-500/80 text-white hover:bg-blue-600'
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleWatched(drama.id);
+            }}
+            className={`h-8 w-8 rounded-full backdrop-blur-sm transition-all duration-300 ${
+              watchedDramas.has(drama.id)
+                ? 'bg-green-500/80 text-white hover:bg-green-600'
+                : 'bg-blue-500/80 text-white hover:bg-blue-600'
+            }`}
+          >
+            <Eye className="w-4 h-4" />
+          </Button>
         </div>
         <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
           <Link to={`/drama/${drama.id}`}>
@@ -225,81 +249,28 @@ const Watchlist = () => {
     </Card>
   );
 
-  const WatchLaterCard = ({ drama, onRemove, onMoveToWatchlist }: {
-    drama: WatchlistDrama;
-    onRemove: (id: number) => void;
-    onMoveToWatchlist: (id: number) => void;
-  }) => (
-    <Card className="group cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-xl bg-white/80 backdrop-blur-sm border-0 shadow-lg overflow-hidden">
-      <div className="relative">
-        <img 
-          src={drama.poster} 
-          alt={drama.title}
-          className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
-        />
-        <div className="absolute top-4 right-4">
-          <Badge variant="secondary" className="bg-white/90 text-gray-800 font-medium">
-            {drama.country}
-          </Badge>
-        </div>
-        <div className="absolute top-4 left-4 flex gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onRemove(drama.id);
-            }}
-            className="h-8 w-8 rounded-full bg-red-500/80 text-white hover:bg-red-600 backdrop-blur-sm transition-all duration-300"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onMoveToWatchlist(drama.id);
-            }}
-            className="h-8 w-8 rounded-full bg-drama-pink/80 text-white hover:bg-drama-pink backdrop-blur-sm transition-all duration-300"
-          >
-            <Heart className="w-4 h-4" />
-          </Button>
-        </div>
-        <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-          <Link to={`/drama/${drama.id}`}>
-            <Button size="sm" className="w-full bg-drama-pink hover:bg-drama-pink-dark text-white">
-              <Play className="w-4 h-4 mr-2" />
-              View Details
-            </Button>
-          </Link>
+  // Convert API dramas to watchlist format
+  const watchlistDramas = dramasResponse?.data
+    ?.filter((_, index) => watchlist.has(index + 1))
+    .map((drama, index) => {
+      const displayDrama = convertDramaForDisplay(drama, index);
+      return {
+        ...displayDrama,
+        dateAdded: new Date().toISOString(), // You might want to store this in a separate cookie
+        watched: watchedDramas.has(index + 1)
+      };
+    }) || [];
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-drama-pink mx-auto mb-4"></div>
+          <p className="text-lg text-gray-600">Loading your watchlist...</p>
         </div>
       </div>
-      <CardContent className="p-6">
-        <div className="space-y-3">
-          <div>
-            <h3 className="font-bold text-lg text-gray-900 group-hover:text-drama-purple transition-colors">
-              {drama.title}
-            </h3>
-            <p className="text-sm text-gray-600">{drama.year} • {drama.episodes} episodes</p>
-            <p className="text-xs text-gray-500">Added: {new Date(drama.dateAdded).toLocaleDateString()}</p>
-          </div>
-          
-          {renderStars(drama.rating)}
-          
-          <div className="flex flex-wrap gap-1">
-            {drama.genre.slice(0, 2).map(genre => (
-              <Badge key={genre} variant="outline" className="text-xs border-drama-purple text-drama-purple">
-                {genre}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
@@ -326,76 +297,32 @@ const Watchlist = () => {
 
       <div className="container mx-auto px-4 sm:px-6 py-12">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">My Collections</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">My Watchlist</h1>
           <p className="text-xl text-gray-600">Keep track of your favorite dramas and plan your next binge session</p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-8">
-            <TabsTrigger value="watchlist" className="flex items-center gap-2">
-              <Heart className="w-4 h-4" />
-              My Watchlist ({watchlistDramas.length})
-            </TabsTrigger>
-            <TabsTrigger value="watchlater" className="flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              Watch Later ({watchLaterDramas.length})
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="watchlist">
-            {watchlistDramas.length === 0 ? (
-              <div className="text-center py-12">
-                <Heart className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">Your watchlist is empty</h3>
-                <p className="text-gray-500 mb-6">Start adding dramas you love or want to watch!</p>
-                <Link to="/">
-                  <Button className="bg-gradient-drama text-white font-semibold px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
-                    Explore Dramas
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {watchlistDramas.map(drama => (
-                  <WatchlistCard
-                    key={drama.id}
-                    drama={drama}
-                    onRemove={removeFromWatchlist}
-                    onMarkWatched={markAsWatched}
-                    showWatchedOption={true}
-                  />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="watchlater">
-            {watchLaterDramas.length === 0 ? (
-              <div className="text-center py-12">
-                <Clock className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">Your watch later list is empty</h3>
-                <p className="text-gray-500 mb-6">Add dramas you plan to watch later!</p>
-                <Link to="/">
-                  <Button className="bg-gradient-drama text-white font-semibold px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
-                    Explore Dramas
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {watchLaterDramas.map(drama => (
-                  <WatchLaterCard
-                    key={drama.id}
-                    drama={drama}
-                    onRemove={removeFromWatchLater}
-                    onMoveToWatchlist={moveToWatchlist}
-                  />
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+        {watchlistDramas.length === 0 ? (
+          <div className="text-center py-12">
+            <Heart className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+            <h3 className="text-xl font-semibold text-gray-700 mb-2">Your watchlist is empty</h3>
+            <p className="text-gray-500 mb-6">Start adding dramas you love or want to watch!</p>
+            <Link to="/">
+              <Button className="bg-gradient-drama text-white font-semibold px-8 py-3 rounded-full hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                Explore Dramas
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {watchlistDramas.map(drama => (
+              <WatchlistCard key={drama.id} drama={drama} />
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Add Cookie Consent Banner at the bottom */}
+      <CookieConsent />
     </div>
   );
 };

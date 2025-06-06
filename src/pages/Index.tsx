@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, Heart, Play, Users, Search, Menu, X } from 'lucide-react';
+import { Star, Heart, Play, Users, Search, Menu, X, User } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,9 @@ import HeroHeader from '@/components/HeroHeader';
 import AuthModal from '@/components/AuthModal';
 import { useDramas } from '@/hooks/useDramas';
 import { convertDramaForDisplay, getUniqueCountries } from '@/utils/dramaUtils';
+import { getWatchlistFromCookie, saveWatchlistToCookie, hasCookieConsent } from '@/utils/cookieUtils';
+import { CookieConsent } from '@/components/CookieConsent';
+import { useToast } from '@/hooks/use-toast';
 
 interface DisplayDrama {
   id: number;
@@ -34,6 +37,13 @@ const Index = () => {
   const [watchlist, setWatchlist] = useState<Set<number>>(new Set());
   
   const navigate = useNavigate();
+  const { toast } = useToast();
+
+  // Load watchlist from cookie on component mount
+  useEffect(() => {
+    const savedWatchlist = getWatchlistFromCookie();
+    setWatchlist(savedWatchlist);
+  }, []);
 
   // Fetch dramas from Supabase without search for home page
   const { data: dramasResponse, isLoading, error } = useDramas({
@@ -97,6 +107,15 @@ const Index = () => {
   };
 
   const toggleWatchlist = (dramaId: number) => {
+    if (!hasCookieConsent()) {
+      toast({
+        title: "Cookie Consent Required",
+        description: "Please accept cookies to use the watchlist feature.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setWatchlist(prev => {
       const newWatchlist = new Set(prev);
       if (newWatchlist.has(dramaId)) {
@@ -104,6 +123,7 @@ const Index = () => {
       } else {
         newWatchlist.add(dramaId);
       }
+      saveWatchlistToCookie(newWatchlist);
       return newWatchlist;
     });
   };
@@ -256,6 +276,32 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-red-50">
+      {/* Navigation Bar */}
+      <header className="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div className="container mx-auto px-4 sm:px-6 py-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center space-x-2">
+              <div className="w-10 h-10 bg-gradient-drama rounded-full flex items-center justify-center">
+                <Play className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold bg-gradient-drama bg-clip-text text-transparent">
+                DramaBlossom
+              </h1>
+            </Link>
+            <nav className="hidden md:flex space-x-8">
+              <Link to="/" className="text-drama-purple font-medium">Home</Link>
+              <Link to="/explore" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Explore</Link>
+              <Link to="/watchlist" className="text-gray-700 hover:text-drama-purple font-medium transition-colors">Watchlist</Link>
+            </nav>
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" size="icon" className="text-gray-700 hover:text-drama-purple">
+                <User className="w-5 h-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
       {/* Hero Section */}
       <section className="relative min-h-[80vh] flex items-center overflow-hidden bg-gradient-to-br from-gray-900 via-purple-950 to-gray-900 py-16">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=1920&h=1080&fit=crop&q=80')] bg-cover bg-center opacity-10" />
@@ -297,12 +343,14 @@ const Index = () => {
               </div>
               
               <div className="flex flex-wrap gap-4 mt-10 animate-scale-in">
-                <Button
-                  size="lg"
-                  className="bg-gradient-to-r from-drama-pink to-drama-red text-white font-semibold px-10 py-7 rounded-full shadow-lg hover:shadow-xl hover:scale-[1.03] transition-all duration-300 text-lg tracking-wide"
-                >
-                  Start Exploring
-                </Button>
+                <Link to="/explore">
+                  <Button
+                    size="lg"
+                    className="bg-gradient-to-r from-drama-pink to-drama-red text-white font-semibold px-10 py-7 rounded-full shadow-lg hover:shadow-xl hover:scale-[1.03] transition-all duration-300 text-lg tracking-wide"
+                  >
+                    Start Exploring
+                  </Button>
+                </Link>
               </div>
             </div>
 
@@ -421,6 +469,9 @@ const Index = () => {
         onClose={() => setIsAuthModalOpen(false)}
         initialMode={authMode}
       />
+
+      {/* Add Cookie Consent Banner at the bottom */}
+      <CookieConsent />
     </div>
   );
 };
